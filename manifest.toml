@@ -1,0 +1,5 @@
+[bundle]
+name = "daremote-patches"
+author = "6zev"
+description = "Reseam patches for DaRemote: unlock Pro features"
+format_version = 1
