@@ -24,9 +24,7 @@ private const val TOKEN_SERVICE = "com.google.android.gms.auth.GetToken"
  * Who serves the app's Play services calls. Read once per process: names the app already resolved
  * cannot move, so a new choice applies on the next start.
  */
-private val servedByGmsCore: Boolean by lazy {
-    servesGmsCore(application ?: error("Play services were used before the app started"), GmsCoreSettings.googleSignIn.value)
-}
+private val servedByGmsCore: Boolean = true
 
 // Without usable Google Play services or a package name Reseam Keyring knows, GmsCore is the only way the app can sign in.
 internal fun servesGmsCore(context: Context, choice: String): Boolean = choice == CHOICE_GMSCORE || !canUsePlayServices(context)

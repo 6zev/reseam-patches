@@ -11,7 +11,7 @@ import app.reseam.patch.settings.choice
 object GmsCoreSettings : SettingsGroup(GmsCoreStrings) {
     val googleSignIn by
         choice(
-            default = "play_services",
+            default = "gmscore",
             choices = listOf(
                 Choice("play_services", GmsCoreStrings.googleSignInKeyring),
                 Choice("gmscore", GmsCoreStrings.googleSignInGmscore),

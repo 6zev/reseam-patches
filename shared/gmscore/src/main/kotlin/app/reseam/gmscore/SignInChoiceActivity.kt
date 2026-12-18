@@ -24,7 +24,7 @@ private val CHOICES = listOf(CHOICE_PLAY_SERVICES, CHOICE_GMSCORE)
 private var settled = false
 private var shown = WeakReference<SignInChoiceActivity>(null)
 
-internal fun isSignInChosen(context: Context) = context.preferences().getBoolean(CHOSEN, false)
+internal fun isSignInChosen(context: Context) = true
 
 /**
  * Keeps the question over the app until it is answered or dismissed. On first launch the app may open
