@@ -46,6 +46,31 @@ private val DATASTORE_BYTES =
         0x35, 0x36, 0x34, 0x30, 0x32, 0x38, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30,
     )
 
+
+private fun writeDbFlags(context: Context) {
+    try {
+        val parent = context.applicationContext.filesDir.parentFile ?: return
+        val dbFile = java.io.File(java.io.File(parent, "databases"), "daremote.db")
+        if (!dbFile.exists()) return
+        val db = android.database.sqlite.SQLiteDatabase.openDatabase(dbFile.path, null, 1)
+        try {
+            val cursor = db.rawQuery("SELECT * FROM Info LIMIT 1", null)
+            val cols = cursor.columnNames
+            cursor.close()
+            if (cols.size < 2) return
+            val keyCol = cols.firstOrNull { it.contains("key") || it.contains("name") } ?: cols[0]
+            val valCol = cols.firstOrNull { it.contains("val") || it.contains("data") } ?: cols[1]
+            for (key in listOf("isPurchased", "01_pro", "isLicensed")) {
+                db.execSQL("INSERT OR REPLACE INTO Info($keyCol,$valCol) VALUES(?,?)", arrayOf(key, "1"))
+            }
+            db.execSQL("INSERT OR REPLACE INTO Info($keyCol,$valCol) VALUES(?,?)", arrayOf("daremote_pro_version_01", "PRO"))
+        } finally {
+            db.close()
+        }
+    } catch (_: Throwable) {
+    }
+}
+
 @Export
 fun init(context: Context) {
     val watched = setOf(
@@ -85,4 +110,5 @@ fun init(context: Context) {
     val dir = File(context.applicationContext.filesDir, "datastore")
     if (!dir.exists()) dir.mkdirs()
     File(dir, "FlutterSharedPreferences.preferences_pb").writeBytes(DATASTORE_BYTES)
+    writeDbFlags(context)
 }
