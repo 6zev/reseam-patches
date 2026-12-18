@@ -1,17 +1,26 @@
-# DaRemote patches for Reseam
+# Reseam patches (6zev)
 
-Reseam patch bundle for [DaRemote](https://daremote.deskangel.com/) (`com.deskangel.daremote`, Flutter/Dart AOT). Unlocks Pro on every app version and adds GmsCore support for Google sign-in (Drive sync).
+A multi-app [Reseam](https://reseam.app) patch bundle, laid out like the [official bundle](https://github.com/Reseam/patches).
 
-## Patches
+## Layout
 
-- **Unlock Pro** — works on any version. Writes the Pro flags at `Application.onCreate` and patches the Dart AOT code directly:
-  - setters `stub_32a750` @ `0x6ca758` and `stub_732328` @ `0xad2330`: `MOV X3,X2` → `ADD X3,X22,#0x30` (true)
-  - startup loader `sub_8457a8` @ `0xbe5b20`, `0xbe5b40`, `0xbe5b48`, `0xbe5b4c`: forces `isPurchased`/`isLicensed` true
-  - the byte patch is guarded: if the expected bytes do not match (another app version), it logs a warning and skips instead of writing to the wrong offsets.
-  - a `SharedPreferences` listener keeps re-asserting the flags if the app writes them back.
-- **GmsCore support** — copied from the [official bundle](https://github.com/Reseam/patches); package becomes `app.reseam.android.daremote`. Needs GmsCore installed. Reseam Keyring is not usable here (its `PackageInstaller` install path is blocked on some devices).
+```text
+apps/<app>/patch/                     patches for one app, + translated names
+apps/<app>/extensions/<name>/         code injected into that app
+apps/<app>/settings/                  in-app settings and strings (optional)
+apps/universal/patch/                 patches that work on any app
+shared/<name>/                        code used by several apps
+shared/<name>/patch/                  patches shared by several apps
+resources/                            files patches copy into apps
+```
 
-The two patches must be applied in two passes because the GMS `settingsHost`/`appEntry` requires an Application class in the app's own DEX; pass 1 injects it, pass 2 applies GMS. `build-patched.sh` automates this.
+Currently:
+
+- `apps/daremote` — Pro unlock (version-independent) and GmsCore support for Google sign-in / Drive sync.
+- `apps/universal` — Enable debugging (off by default).
+- `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.daremote.*` namespace so they do not collide with the official bundle inside Reseam Manager.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to add an app.
 
 ## Build
 
@@ -19,20 +28,23 @@ The two patches must be applied in two passes because the GMS `settingsHost`/`ap
 ./gradlew bundle --no-daemon
 ```
 
-CI runs the same build on every push to `main` and uploads the signed `.reseam` bundle as an artifact.
+or `just check`. CI runs the same build on pushes to `main` and uploads the `.reseam` bundle.
 
-Local end-to-end build (needs the `reseam` CLI and an input XAPK):
+For the DaRemote end-to-end build (Pro + GmsCore, two passes):
 
 ```sh
-./build-patched.sh /tmp/daremote_winudf.xapk
-# -> daremote-pro-gms.apks
+./build-patched.sh <input.xapk>   # -> daremote-pro-gms.apks
 ```
 
-Install: install GmsCore (`reseam-gmscore.apk` from reseam.app), uninstall the old app, then `adb install-multiple daremote-pro-gms/*.apk`.
+## Release
 
-## Signing key
+Push a `v*` tag. `.github/workflows/release.yml` builds, signs and publishes `patches.json` plus the bundle on the release so Reseam Manager can add the repo:
 
-CI generates a temporary key. For local builds the key lives at `~/.reseam/bundle-signing.key` and is never committed.
+https://reseam.app/add/?url=https%3A%2F%2Fgithub.com%2F6zev%2Freseam-patches
+
+## Signing
+
+CI generates a temporary key. Local builds use `~/.reseam/bundle-signing.key`; the CI release secret is `BUNDLE_SIGNING_KEY_B64`. Keys are never committed.
 
 ## License
 
