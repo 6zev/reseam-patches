@@ -29,7 +29,6 @@ private const val RESULT_RECEIVER = "Landroid/os/ResultReceiver;"
  * name, which Play services refuse once it is signed with another key. Saved passwords and passkeys keep their provider.
  */
 fun PatchRuntime.keyringSignIn() {
-    keyringSetup(manifest.packageName!!)
     addRequestActivity(GoogleIdActivity)
 
     val request = isGoogleButton.parameterTypes.single()
