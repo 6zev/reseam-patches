@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.patches.gmscore
+package app.daremote.patches.gmscore
 
-import app.reseam.gmscore.signin.bindings.AppAccounts
-import app.reseam.gmscore.signin.bindings.AppAccountsService
-import app.reseam.gmscore.signin.bindings.SignInAgainActivity
+import app.daremote.gmscore.signin.bindings.AppAccounts
+import app.daremote.gmscore.signin.bindings.AppAccountsService
+import app.daremote.gmscore.signin.bindings.SignInAgainActivity
 import app.reseam.patch.PatchRuntime
 
 private const val AUTHENTICATOR_XML = "reseam_google_authenticator"

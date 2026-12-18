@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.bundle
+package app.daremote.bundle
 
 import java.net.HttpURLConnection
 import java.net.URL

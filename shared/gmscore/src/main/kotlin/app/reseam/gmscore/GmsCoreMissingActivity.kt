@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore
+package app.daremote.gmscore
 
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import app.reseam.gmscore.settings.GmsCoreStrings
+import app.daremote.gmscore.settings.GmsCoreStrings
 import app.reseam.runtime.Export
 
 /** Runs in its own task because the app's sign-in flow can finish the app's whole task. */

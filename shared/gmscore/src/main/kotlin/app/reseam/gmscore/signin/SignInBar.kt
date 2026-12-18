@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.accounts.AccountManager
 import android.annotation.SuppressLint
@@ -17,11 +17,11 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import app.reseam.bundle.ReseamPatches
-import app.reseam.bundle.identifier
-import app.reseam.gmscore.restartApp
-import app.reseam.gmscore.settings.GmsCoreStrings
-import app.reseam.gmscore.usesGmsCore
+import app.daremote.bundle.ReseamPatches
+import app.daremote.bundle.identifier
+import app.daremote.gmscore.restartApp
+import app.daremote.gmscore.settings.GmsCoreStrings
+import app.daremote.gmscore.usesGmsCore
 import app.reseam.runtime.ui.Ui
 
 private const val MARGIN_DP = 8f

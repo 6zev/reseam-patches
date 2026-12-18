@@ -3,7 +3,7 @@ package app.daremote.patches.gms
 import app.daremote.patches.daremoteSettings
 import app.daremote.patches.mainActivityOnCreate
 import app.reseam.patch.CompatiblePackage
-import app.reseam.patches.gmscore.gmsCoreSupportFor
+import app.daremote.patches.gmscore.gmsCoreSupportFor
 
 val gmsCoreSupport = gmsCoreSupportFor(
     CompatiblePackage("com.deskangel.daremote"),

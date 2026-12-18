@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.patches.gmscore
+package app.daremote.patches.gmscore
 
-import app.reseam.gmscore.bindings.GmsCoreSupport
+import app.daremote.gmscore.bindings.GmsCoreSupport
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.Type
 import app.reseam.patch.after

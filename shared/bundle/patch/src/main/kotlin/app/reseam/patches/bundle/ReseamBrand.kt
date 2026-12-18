@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.patches.bundle
+package app.daremote.patches.bundle
 
 import app.reseam.patch.settings.Brand
 import app.reseam.patch.settings.Color

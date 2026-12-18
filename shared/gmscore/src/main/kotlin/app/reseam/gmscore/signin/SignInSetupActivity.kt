@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.accounts.AccountManager
 import android.app.Activity
@@ -16,13 +16,13 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import app.reseam.bundle.Logger
-import app.reseam.bundle.ReseamPatches
-import app.reseam.bundle.mainThreadHandler
-import app.reseam.bundle.showToast
-import app.reseam.gmscore.clearSystemBars
-import app.reseam.gmscore.openScreen
-import app.reseam.gmscore.settings.GmsCoreStrings
+import app.daremote.bundle.Logger
+import app.daremote.bundle.ReseamPatches
+import app.daremote.bundle.mainThreadHandler
+import app.daremote.bundle.showToast
+import app.daremote.gmscore.clearSystemBars
+import app.daremote.gmscore.openScreen
+import app.daremote.gmscore.settings.GmsCoreStrings
 import app.reseam.runtime.Export
 import app.reseam.runtime.ui.BrandDialog
 import app.reseam.runtime.ui.Ui

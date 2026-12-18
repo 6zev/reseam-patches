@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.app.Activity
 import android.app.Dialog
@@ -9,10 +9,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import app.reseam.bundle.ReseamPatches
-import app.reseam.gmscore.clearSystemBars
-import app.reseam.gmscore.openScreen
-import app.reseam.gmscore.settings.GmsCoreStrings
+import app.daremote.bundle.ReseamPatches
+import app.daremote.gmscore.clearSystemBars
+import app.daremote.gmscore.openScreen
+import app.daremote.gmscore.settings.GmsCoreStrings
 import app.reseam.runtime.Export
 
 /** Set when a sign-in waits for Reseam Keyring, and not just the app's start. */

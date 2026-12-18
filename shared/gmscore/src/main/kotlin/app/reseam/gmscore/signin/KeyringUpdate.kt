@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -12,7 +12,7 @@ import android.content.SharedPreferences
 import android.content.pm.PackageInstaller
 import android.content.res.Configuration
 import android.os.Build
-import app.reseam.bundle.Logger
+import app.daremote.bundle.Logger
 import app.reseam.runtime.Export
 import java.io.IOException
 import kotlin.concurrent.thread

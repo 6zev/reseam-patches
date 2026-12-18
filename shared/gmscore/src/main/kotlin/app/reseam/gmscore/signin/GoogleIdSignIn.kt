@@ -3,7 +3,7 @@
 
 @file:JvmName("GoogleIdSignIn")
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.accounts.Account
 import android.accounts.AccountManager
@@ -15,10 +15,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
-import app.reseam.bundle.Logger
-import app.reseam.bundle.showToast
-import app.reseam.gmscore.settings.GmsCoreStrings
-import app.reseam.gmscore.usesGmsCore
+import app.daremote.bundle.Logger
+import app.daremote.bundle.showToast
+import app.daremote.gmscore.settings.GmsCoreStrings
+import app.daremote.gmscore.usesGmsCore
 import app.reseam.runtime.Export
 import java.io.IOException
 import kotlin.concurrent.thread

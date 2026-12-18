@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.reseam.gmscore.signin
+package app.daremote.gmscore.signin
 
 import android.app.Activity
 import android.content.ComponentName
@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
-import app.reseam.bundle.mainThreadHandler
+import app.daremote.bundle.mainThreadHandler
 
 private const val START_TIMEOUT_MILLIS = 3_000L
 
