@@ -85,6 +85,17 @@ or a memory dump + rebuilt dex.
 ## Testing on a device
 
 Uninstall any previously installed VidHub before installing the patched build,
-so stale `shared_preferences` cannot overwrite the seeded values. Then patch
-the 3.0.4 XAPK with the generated bundle in Reseam Manager, install the result,
-open VidHub and check the purchase page / playback quota.
+so stale `shared_preferences` cannot overwrite the seeded values. Install with
+an official installer tag so the NIS install-source guard passes (no root
+needed):
+
+```sh
+adb install -r -i com.android.vending vidhub-patched.apks
+# split APKs:
+adb install-multiple -r -i com.android.vending base.apk split_config.*.apk
+```
+
+Some builds only accept a Chinese store installer; in that case try
+`-i com.xiaomi.market` or `-i com.huawei.appmarket`. Then patch the 3.0.4 XAPK
+with the generated bundle in Reseam Manager, install, open VidHub and check the
+purchase page / playback quota.
