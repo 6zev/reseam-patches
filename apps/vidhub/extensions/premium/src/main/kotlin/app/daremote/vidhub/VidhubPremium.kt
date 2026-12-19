@@ -192,7 +192,7 @@ fun markOfficial(context: Context) {
 @Export
 fun armExitGuard(context: Context) {
     try {
-        com.vipfucker.app.NativeGuard.arm()
+        ExitGuardNative.arm()
     } catch (_: Throwable) {
     }
 }
