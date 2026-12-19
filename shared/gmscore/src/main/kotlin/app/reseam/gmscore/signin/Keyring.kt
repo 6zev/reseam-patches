@@ -20,7 +20,7 @@ internal const val KEYRING_PACKAGE = "app.reseam.keyring"
 private const val MANAGER_PACKAGE = "app.reseam.manager"
 private const val INSTALL_HELPER = "app.reseam.manager.action.INSTALL_HELPER"
 private const val EXTRA_ASSET = "asset"
-internal const val KEYRING_ASSET = "reseam-patches/helpers/keyring.apk"
+internal const val KEYRING_ASSET = "6zev-patches/helpers/keyring.apk"
 internal const val ACCOUNT_TYPE = "app.reseam.keyring.google"
 
 /** [FAKE] is another app under Reseam Keyring's name, told apart by its signature; only the user can remove it. */

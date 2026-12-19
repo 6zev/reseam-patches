@@ -19,7 +19,7 @@ private const val MANAGER_PACKAGE = "app.reseam.manager"
  * app does when it first adds an account.
  */
 internal fun PatchRuntime.keyringSetup(packageName: String) {
-    files.copy("resources/keyring.apk", "assets/reseam-patches/helpers/keyring.apk")
+    files.copy("resources/keyring.apk", "assets/6zev-patches/helpers/keyring.apk")
     bytecode.redirectCalls("android.accounts.AccountManager", "addAccount", SignInSetup.addAccount)
     manifest.addPermission("android.permission.REQUEST_INSTALL_PACKAGES")
     manifest.addPermission("android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION")
