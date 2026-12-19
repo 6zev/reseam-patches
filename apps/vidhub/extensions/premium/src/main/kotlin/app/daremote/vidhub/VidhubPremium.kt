@@ -178,6 +178,17 @@ private class Callbacks(private val context: Context) : Application.ActivityLife
 }
 
 @Export
+fun markOfficial(context: Context) {
+    try {
+        val shell = Class.forName("com.netease.nis.wrapper.MyApplication", false, context.classLoader)
+        val official = shell.getDeclaredField("mOfficial")
+        official.isAccessible = true
+        official.setBoolean(null, true)
+    } catch (_: Throwable) {
+    }
+}
+
+@Export
 fun init(context: Context) {
     if (initialized) return
     initialized = true
