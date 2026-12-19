@@ -1,0 +1,80 @@
+# VidHub reverse-engineering notes
+
+Target: `com.oumi.utility.media.hub` 3.0.4 (versionCode 329), XAPK from APKPure.
+
+## Framework
+
+This is **not Flutter** — blutter is not needed. The APK has no `libflutter.so`,
+no `libapp.so`, and no `flutter_assets`. It is a native Kotlin/Android TV app
+based on VLC (`libvlc.so`, `libvlcjni.so`, `libffmpegJNI.so`) with Play Billing
+and Firebase. The internal package name used by the real code is
+`com.mac.utility.media.hub`; the published package is `com.oumi.utility.media.hub`.
+
+## Packing
+
+The manifest application is `com.netease.nis.wrapper.MyApplication` — a NetEase
+NIS (易盾) shell, version `7.6.0_744`. The visible `classes.dex` contains only
+30 shell classes; the real application dex is encrypted in `assets/nedata.db`
+(18 MB) and decrypted at runtime by `libnesec.so`. The 3.0.x stream keeps the
+payload inside a 45 MB padded `classes.dex` instead.
+
+Consequences:
+
+- The premium classes are not in the APK dex at patch time, so a normal
+  smali/bytecode patch cannot reach them.
+- Dynamic dump (frida-dexdump, FART, Youpk, `overkazaf/unpack -e memory`)
+  needs a rooted device/emulator and is out of scope here.
+- The shell dex still leaks a plaintext string pool, which is enough to map
+  the premium code and storage keys (below).
+
+## Premium logic (cross-checked with vipfucker v0.0.9)
+
+`qianqi32/vipfucker` lists VidHub as "全版本通杀 / 解锁本地会员". Its hook
+class (`defpackage.pr3`) targets:
+
+| Class | Member | Forced value |
+| --- | --- | --- |
+| `...core.licenses.LicensesHelper` | `isVip()` | `true` |
+| `...core.licenses.LicensesHelper` | `getLicenses()` / `getValidLicenses()` | `[VHLicense(0, null)]` |
+| `...core.licenses.LicensesHelper` | `setLicenses(List)` | no-op |
+| `...util.SharedUtils` | `isLogon()` | `true` |
+| `...settings.MCSettings` | `getVideoPlayLimitCount()` | `Integer.MAX_VALUE` |
+| `...settings.MCSettings` | `getPlayedMediaCount()` | `0` |
+| `...data.model.PlayableMediaItem` | `isVipLimited*()` | `false` |
+| `...ui.settings.purchase.PurchasedActivity` | launch | redirect away |
+| `...ui.videoplay.activity.VideoPlayActivity` | `needShowPurchase` | `false` |
+| `com.netease.nis.wrapper.NEDialog` | `showRiskMessage`/`showDialog`/`showProbation`/`showToast`/`exitApp` | suppressed |
+
+Leaked preference keys: `VHLicensePrefs`, `encrypted_licenses`,
+`encrypted_licenses_iv`, `licenses`, `licenses_response_key`,
+`licenses_api_key`, `licenses_api_secret`, `iap_licenses_updated`, `logon`,
+`PERMANENT_VIP`, `vip_type`, `vip_info`, `vip_level_label`.
+
+## Patch strategy
+
+`apps/vidhub` hooks `com.netease.nis.wrapper.MyApplication.onCreate()` (the
+only reliably patchable entry in the APK dex) and injects an extension that:
+
+1. seeds the known boolean/long license preferences in every plausible
+   SharedPreferences file;
+2. registers `ActivityLifecycleCallbacks` to clear `needShowPurchase`,
+   close purchase activities and re-apply the preferences on each activity;
+3. reflectively calls `LicensesHelper.setLicenses([VHLicense(0, null)])` once
+   the shell has loaded the real classes, and repeats for a bounded window.
+
+This reproduces the *data state* produced by vipfucker without an Xposed
+framework. The extension takes the real class loader from the first activity
+callback — the NIS shell class loader cannot see the decrypted classes — and
+retries the license injection for a bounded window as classes appear.
+It cannot reproduce the method-level interception of
+`LicensesHelper.isVip()` / `SharedUtils.isLogon()` because ReSeam has no
+runtime hooking API; those two checks must be verified on a device. If they
+still gate premium, the remaining options are an LSPosed module (vipfucker)
+or a memory dump + rebuilt dex.
+
+## Testing on a device
+
+Uninstall any previously installed VidHub before installing the patched build,
+so stale `shared_preferences` cannot overwrite the seeded values. Then patch
+the 3.0.4 XAPK with the generated bundle in Reseam Manager, install the result,
+open VidHub and check the purchase page / playback quota.
