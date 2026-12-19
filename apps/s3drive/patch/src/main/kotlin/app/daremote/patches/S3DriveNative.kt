@@ -12,52 +12,41 @@ private data class NativePatch(
     val label: String,
 )
 
-/**
- * Signatures are DWORD-aligned Dart AOT instruction sequences taken from
- * S3Drive 1.18.1 (Dart 3.12.2, snapshot ace654289f5abc240509fc941453ebc5).
- * Each signature ends with the 4 bytes that get replaced; the patch point is
- * therefore `signatureIndex + signatureLength - 4`.
- *
- * The fixed offsets are tried first (fast path). If the app version differs,
- * the signature is searched anywhere in libapp.so so a shifted build still
- * patches correctly. If neither matches, the component is skipped with a
- * warning instead of crashing or writing a partially-patched library.
- */
-private val ENTITLEMENT_PATCHES = listOf(
-    NativePatch(
-        0xd57c18,
-        "007c4cd37047409110ca46f9f00500a9fe0300aabe7a7ef8c0033fd600042036",
-        "00042036",
-        "20000014",
-        "hasAnyPaidPlan -> true",
-    ),
-    NativePatch(
-        0xdb94c4,
-        "1a0efc9701f05ff8217c4cd37047409110ca46f9f00100a9e00301aafe0300aabe7a7ef8c0033fd660002037",
-        "60002037",
-        "1f2003d5",
-        "hasUltimate -> true",
-    ),
-    NativePatch(
-        0x8d4270,
-        "7047409110ce46f9f00500a9fe0300aabe7a7ef8c0033fd680002037",
-        "80002037",
-        "1f2003d5",
-        "plan label -> Business",
-    ),
-    NativePatch(
-        0x912f20,
-        "04f05ff8847c4cd37047409110ce46f9f00100a9e00304aafe0300aabe7a7ef8c0033fd6e0012037",
-        "e0012037",
-        "1f2003d5",
-        "paid UI branch",
-    ),
+private data class VersionProfile(
+    val name: String,
+    val size: Int,
+    val patches: List<NativePatch>,
 )
 
-private fun ByteArray.hexAt(offset: Int, length: Int): String =
-    copyOfRange(offset, offset + length).joinToString("") { byte ->
-        (byte.toInt() and 0xff).toString(16).padStart(2, '0')
-    }
+/**
+ * Each signature is a DWORD-aligned Dart AOT instruction run ending with the
+ * 4 bytes to replace; the patch point is `signatureIndex + signature.length - 4`.
+ * The fixed offset is tried first, then a full-file signature search so a
+ * shifted build still patches. Profiles are selected by libapp.so size, with a
+ * signature-based fallback for unknown versions.
+ */
+private val PROFILES = listOf(
+    VersionProfile(
+        "1.18.1",
+        14943120,
+        listOf(
+            NativePatch(0xd57c18, "007c4cd37047409110ca46f9f00500a9fe0300aabe7a7ef8c0033fd600042036", "00042036", "20000014", "hasAnyPaidPlan -> true"),
+            NativePatch(0xdb94c4, "1a0efc9701f05ff8217c4cd37047409110ca46f9f00100a9e00301aafe0300aabe7a7ef8c0033fd660002037", "60002037", "1f2003d5", "hasUltimate -> true"),
+            NativePatch(0x8d4270, "7047409110ce46f9f00500a9fe0300aabe7a7ef8c0033fd680002037", "80002037", "1f2003d5", "plan label -> Business"),
+            NativePatch(0x912f20, "04f05ff8847c4cd37047409110ce46f9f00100a9e00304aafe0300aabe7a7ef8c0033fd6e0012037", "e0012037", "1f2003d5", "paid UI branch"),
+        ),
+    ),
+    VersionProfile(
+        "1.18.4",
+        15008656,
+        listOf(
+            NativePatch(0xd5de3c, "007c4cd37047409110ca46f9f00500a9fe0300aabe7a7ef8c0033fd600042036", "00042036", "20000014", "hasAnyPaidPlan -> true"),
+            NativePatch(0xdbf9d8, "a1035ff84c79fe97e10300aaa1031ff8bf02fc9701f05ff8217c4cd37047409110ca46f9f00100a9e00301aafe0300aabe7a7ef8c0033fd660002037", "60002037", "1f2003d5", "hasUltimate -> true"),
+            NativePatch(0x8e1ae4, "20f05ff8007c4cd37047409110ce46f9f00500a9fe0300aabe7a7ef8c0033fd680002037", "80002037", "1f2003d5", "plan label -> Business"),
+            NativePatch(0x920910, "04f05ff8847c4cd37047409110ce46f9f00100a9e00304aafe0300aabe7a7ef8c0033fd6e0012037", "e0012037", "1f2003d5", "paid UI branch"),
+        ),
+    ),
+)
 
 private fun hexBytes(hex: String): ByteArray = ByteArray(hex.length / 2) { index ->
     hex.substring(index * 2, index * 2 + 2).toInt(16).toByte()
@@ -74,6 +63,26 @@ private fun findSignature(bytes: ByteArray, signature: ByteArray): Int? {
     return null
 }
 
+private fun applyProfile(bytes: ByteArray, profile: VersionProfile): Boolean {
+    val targets = mutableListOf<Pair<Int, NativePatch>>()
+    profile.patches.forEach { entry ->
+        val original = hexBytes(entry.original)
+        val at = if (entry.offset + 4 <= bytes.size &&
+            bytes.copyOfRange(entry.offset, entry.offset + 4).contentEquals(original)
+        ) {
+            entry.offset
+        } else {
+            val sig = hexBytes(entry.signature)
+            val found = findSignature(bytes, sig)
+            if (found == null) return false
+            found + sig.size - 4
+        }
+        targets += at to entry
+    }
+    targets.forEach { (at, entry) -> hexBytes(entry.replacement).copyInto(bytes, at) }
+    return true
+}
+
 fun PatchRuntime.patchS3DriveNative() {
     var seen = 0
     var patched = 0
@@ -81,35 +90,16 @@ fun PatchRuntime.patchS3DriveNative() {
         if (LIBAPP !in apk.list()) return@forEach
         seen++
         val bytes = apk.read(LIBAPP) ?: error("Cannot read $LIBAPP")
-        var allFound = true
-        val targets = mutableListOf<Pair<Int, NativePatch>>()
-        ENTITLEMENT_PATCHES.forEach { entry ->
-            if (!allFound) return@forEach
-            val original = hexBytes(entry.original)
-            val at = if (entry.offset + 4 <= bytes.size &&
-                bytes.copyOfRange(entry.offset, entry.offset + 4).contentEquals(original)
-            ) {
-                entry.offset
-            } else {
-                val sig = hexBytes(entry.signature)
-                val found = findSignature(bytes, sig)
-                if (found == null) {
-                    log.warn(
-                        "S3Drive ${entry.label}: pattern not found (libapp.so ${bytes.size} bytes); " +
-                            "this app version is unsupported, skipping patch",
-                    )
-                    allFound = false
-                    return@forEach
-                }
-                found + sig.size - 4
-            }
-            targets += at to entry
+        val ordered = PROFILES.sortedByDescending { it.size == bytes.size }
+        val match = ordered.firstOrNull { profile ->
+            (profile.size == 0 || profile.size == bytes.size) && applyProfile(bytes.copyOf(), profile)
         }
-        if (!allFound) return@forEach
-        targets.forEach { (at, entry) ->
-            hexBytes(entry.replacement).copyInto(bytes, at)
-            log.info("S3Drive ${entry.label}: patched at ${at.toString(16)}")
+        if (match == null) {
+            log.warn("S3Drive libapp.so ${bytes.size} bytes: no supported version matched, skipping patch")
+            return@forEach
         }
+        check(applyProfile(bytes, match)) { "S3Drive ${match.name}: failed to apply patches" }
+        match.patches.forEach { log.info("S3Drive ${match.name}: ${it.label}") }
         apk.writeStored(LIBAPP, bytes)
         patched++
     }
