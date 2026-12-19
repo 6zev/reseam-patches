@@ -82,6 +82,27 @@ runtime hooking API; those two checks must be verified on a device. If they
 still gate premium, the remaining options are an LSPosed module (vipfucker)
 or a memory dump + rebuilt dex.
 
+## Native exit trap (based on vipfucker v0.0.9)
+
+`qianqi32/vipfucker` handles the NIS tamper verdict in `defpackage/pr3.java`:
+it seals `NEDialog` methods and `System.exit` / `Runtime.exit|halt` /
+`Process.killProcess|killProcessQuiet|sendSignal`, then calls
+`NativeGuard.arm()`. That loads `libvipfucker.so` and calls `nativeArm()`,
+which installs a `SIGSYS` handler, sets `PR_SET_NO_NEW_PRIVS` and installs a
+seccomp BPF filter trapping `exit_group` (AArch64 syscall 94) whose first
+argument is 28 — the status the NIS shell uses when it detects a tampered
+app. The filter is `ld nr; jeq 94; ld arg0; and 0xff; jeq 28; TRAP; ALLOW`.
+
+The on-disk `libnesec.so` is self-decrypting (its `.gnu.fragment` is
+ciphertext and its `DT_INIT_ARRAY` constructors unpack it), so editing its
+bytes cannot reach the verdict. The Reseam patch therefore reproduces the
+vipfucker exit trap statically: it bundles `libvipfucker.so` for `arm64-v8a`
+and `x86_64`, adds it only to APKs that already ship native code for those
+ABIs, and calls the matching `com.vipfucker.app.NativeGuard` JNI shim from
+`MyApplication.attachBaseContext` before the NIS shell initialises. This
+requires a 64-bit VidHub build: a 32-bit-only `armeabi-v7a` APK cannot load
+the guard, so that variant still needs root dumping or an LSPosed module.
+
 ## Testing on a device
 
 Uninstall any previously installed VidHub before installing the patched build,

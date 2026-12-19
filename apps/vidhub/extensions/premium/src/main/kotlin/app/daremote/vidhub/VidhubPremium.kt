@@ -179,6 +179,7 @@ private class Callbacks(private val context: Context) : Application.ActivityLife
 
 @Export
 fun markOfficial(context: Context) {
+    armExitGuard(context)
     try {
         val shell = Class.forName("com.netease.nis.wrapper.MyApplication", false, context.classLoader)
         val official = shell.getDeclaredField("mOfficial")
@@ -189,10 +190,19 @@ fun markOfficial(context: Context) {
 }
 
 @Export
+fun armExitGuard(context: Context) {
+    try {
+        com.vipfucker.app.NativeGuard.arm()
+    } catch (_: Throwable) {
+    }
+}
+
+@Export
 fun init(context: Context) {
     if (initialized) return
     initialized = true
     val app = context.applicationContext as? Application ?: return
+    armExitGuard(app)
     try {
         val shell = Class.forName("com.netease.nis.wrapper.MyApplication", false, app.classLoader)
         val official = shell.getDeclaredField("mOfficial")

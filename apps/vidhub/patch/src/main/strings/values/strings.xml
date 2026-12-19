@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="unlock_premium">Unlock Premium</string>
-    <string name="unlock_premium_description">Unlocks VidHub local premium on all versions, both the TV app (com.oumi.utility.media.hub) and the mobile app (com.mac.utility.media.hub): removes the playback quota and purchase wall, forces the logged-in/VIP state and seeds the license preferences.</string>
+    <string name="unlock_premium_description">Unlocks VidHub local premium on all versions, both the TV app (com.oumi.utility.media.hub) and the mobile app (com.mac.utility.media.hub): removes the playback quota and purchase wall, forces the logged-in/VIP state, seeds the license preferences and arms the VIPFucker exit trap against the NIS tamper exit.</string>
 </resources>
