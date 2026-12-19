@@ -3,7 +3,13 @@
 	.type Java_app_daremote_vidhub_ExitGuardNative_nativeArm, @function
 
 sigsys_handler:
-	ret
+	xorl	%edi, %edi
+	xorl	%esi, %esi
+	xorl	%edx, %edx
+	xorl	%r10d, %r10d
+	movl	$271, %eax
+	syscall
+	jmp	sigsys_handler
 
 sigrestorer:
 	movl	$15, %eax

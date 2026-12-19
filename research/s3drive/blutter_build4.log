@@ -1,0 +1,66 @@
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64
+[1/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch
+[2/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/CodeAnalyzer.cpp.o
+[3/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartClass.cpp.o
+[4/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/CodeAnalyzer_arm64.cpp.o
+[5/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartApp.cpp.o
+[6/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartField.cpp.o
+[7/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartFunction.cpp.o
+[8/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartLoader.cpp.o
+[9/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartStub.cpp.o
+[10/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartDumper.cpp.o
+[11/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartThreadInfo.cpp.o
+[12/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartLibrary.cpp.o
+[13/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/Disassembler.cpp.o
+[14/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/Disassembler_arm64.cpp.o
+[15/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/ElfHelper.cpp.o
+[16/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/DartTypes.cpp.o
+In file included from /usr/include/c++/12/string:40,
+                 from /root/codes/reseam-patches/research/s3drive/blutter/blutter/src/pch.h:11,
+                 from /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64/CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx:5,
+                 from <command-line>:
+In static member function ‘static constexpr std::char_traits<char>::char_type* std::char_traits<char>::copy(char_type*, const char_type*, std::size_t)’,
+    inlined from ‘static constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_S_copy(_CharT*, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:423:21,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Allocator>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_replace(size_type, size_type, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.tcc:532:22,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::replace(size_type, size_type, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:2171:19,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::insert(size_type, const _CharT*) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:1928:22,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Allocator> std::operator+(const _CharT*, __cxx11::basic_string<_CharT, _Traits, _Allocator>&&) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:3541:36,
+    inlined from ‘virtual std::string DartTypeParameter::ToString() const’ at /root/codes/reseam-patches/research/s3drive/blutter/blutter/src/DartTypes.cpp:88:41:
+/usr/include/c++/12/bits/char_traits.h:431:56: warning: ‘void* __builtin_memcpy(void*, const void*, long unsigned int)’ specified bound between 9223372036854775810 and 18446744073709551615 exceeds maximum object size 9223372036854775807 [-Wstringop-overflow=]
+  431 |         return static_cast<char_type*>(__builtin_memcpy(__s1, __s2, __n));
+      |                                        ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+In static member function ‘static constexpr std::char_traits<char>::char_type* std::char_traits<char>::copy(char_type*, const char_type*, std::size_t)’,
+    inlined from ‘static constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_S_copy(_CharT*, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:423:21,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Allocator>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_replace(size_type, size_type, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.tcc:532:22,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::replace(size_type, size_type, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:2171:19,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>& std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::insert(size_type, const _CharT*) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:1928:22,
+    inlined from ‘constexpr std::__cxx11::basic_string<_CharT, _Traits, _Allocator> std::operator+(const _CharT*, __cxx11::basic_string<_CharT, _Traits, _Allocator>&&) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’ at /usr/include/c++/12/bits/basic_string.h:3541:36,
+    inlined from ‘virtual std::string DartTypeParameter::ToString() const’ at /root/codes/reseam-patches/research/s3drive/blutter/blutter/src/DartTypes.cpp:89:40:
+/usr/include/c++/12/bits/char_traits.h:431:56: warning: ‘void* __builtin_memcpy(void*, const void*, long unsigned int)’ specified bound between 9223372036854775810 and 18446744073709551615 exceeds maximum object size 9223372036854775807 [-Wstringop-overflow=]
+  431 |         return static_cast<char_type*>(__builtin_memcpy(__s1, __s2, __n));
+      |                                        ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+[17/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/Util.cpp.o
+[18/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/FridaWriter.cpp.o
+[19/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/VarValue.cpp.o
+[20/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/il.cpp.o
+[21/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/src/main.cpp.o
+[22/22] Linking CXX executable blutter_dartvm3.12.2_android_arm64
+-- Install configuration: "Release"
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/bin/blutter_dartvm3.12.2_android_arm64
+libapp is loaded at 0xffffa5a00000
+Dart heap at 0xfff600000000
+Analyzing the application
+Analysis error at line 689 `std::unique_ptr<CallLeafRuntimeInstr> FunctionAnalyzer::processCallLeafRuntime(AsmIterator&)`: il
+    0xd30dd4: cmp x11, #4
+    0xd30dd8: b.hi #0xd30de8
+    0xd30ddc: ldr x10, [x26, #0x270]
+    0xd30de0: ldr x9, [x26, #0x7e8]
+  * 0xd30de4: blr x10
+    0xd30de8: ldr x28, [x26, #0x50]
+Dumping Object Pool
+Generating application assemblies
+Generating Frida script
+Dart version: 3.12.2, Snapshot: ace654289f5abc240509fc941453ebc5, Target: android arm64
+flags: product no-code_comments dwarf_stack_traces_mode dedup_instructions no-asan no-msan no-tsan no-shared_data arm64 android compressed-pointers

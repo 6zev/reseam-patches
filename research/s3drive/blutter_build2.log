@@ -1,0 +1,40 @@
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/codes/reseam-patches/research/s3drive/blutter/build/dartvm3.12.2_android_arm64
+[1/50] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-error.cc.o
+[2/50] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o
+FAILED: CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o 
+/usr/bin/c++ -DDART_COMPRESSED_POINTERS -DDART_PRECOMPILED_RUNTIME -DDART_TARGET_OS_ANDROID -DDART_TARGET_OS_WINDOWS_UWP -DEXCLUDE_CFE_AND_KERNEL_PLATFORM -DNDEBUG -DPRODUCT -DTARGET_ARCH_ARM64 -DU_USING_ICU_NAMESPACE=0 -D_HAS_EXCEPTIONS=0 -I/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime -O3 -DNDEBUG -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -O3 -fno-ident -fdata-sections -ffunction-sections -fno-omit-frame-pointer -fno-rtti -fno-exceptions -fno-sanitize=thread -std=gnu++20 -MD -MT CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o -MF CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o.d -o CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o -c /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler.cc
+/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler.cc: In function ‘int dart::{anonymous}::GetCaseIndependentLetters(dart::Isolate*, uint16_t, dart::RegExpCompiler*, unibrow::uchar*, int)’:
+/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler.cc:934:33: error: ‘USET_SIMPLE_CASE_INSENSITIVE’ was not declared in this scope; did you mean ‘USET_CASE_INSENSITIVE’?
+  934 |   set = set.closeOver(unicode ? USET_SIMPLE_CASE_INSENSITIVE
+      |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                 USET_CASE_INSENSITIVE
+[3/50] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o
+FAILED: CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o 
+/usr/bin/c++ -DDART_COMPRESSED_POINTERS -DDART_PRECOMPILED_RUNTIME -DDART_TARGET_OS_ANDROID -DDART_TARGET_OS_WINDOWS_UWP -DEXCLUDE_CFE_AND_KERNEL_PLATFORM -DNDEBUG -DPRODUCT -DTARGET_ARCH_ARM64 -DU_USING_ICU_NAMESPACE=0 -D_HAS_EXCEPTIONS=0 -I/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime -O3 -DNDEBUG -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -O3 -fno-ident -fdata-sections -ffunction-sections -fno-omit-frame-pointer -fno-rtti -fno-exceptions -fno-sanitize=thread -std=gnu++20 -MD -MT CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o -MF CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o.d -o CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o -c /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler-tonode.cc
+/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler-tonode.cc: In static member function ‘static void dart::CharacterRange::AddUnicodeCaseEquivalents(dart::ZoneList<dart::CharacterRange>*, dart::Zone*)’:
+/root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/runtime/vm/regexp/regexp-compiler-tonode.cc:549:17: error: ‘USET_SIMPLE_CASE_INSENSITIVE’ was not declared in this scope; did you mean ‘USET_CASE_INSENSITIVE’?
+  549 |   set.closeOver(USET_SIMPLE_CASE_INSENSITIVE);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                 USET_CASE_INSENSITIVE
+[4/50] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-interpreter.cc.o
+ninja: build stopped: subcommand failed.
+Dart version: 3.12.2, Snapshot: ace654289f5abc240509fc941453ebc5, Target: android arm64
+flags: product no-code_comments dwarf_stack_traces_mode dedup_instructions no-asan no-msan no-tsan no-shared_data arm64 android compressed-pointers
+Traceback (most recent call last):
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 248, in <module>
+    main(args.indir, args.outdir, args.rebuild, args.vs_sln, args.no_analysis)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 230, in main
+    main2(libapp_file, libflutter_file, outdir, rebuild_blutter, create_vs_sln, no_analysis)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 221, in main2
+    build_and_run(input)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 177, in build_and_run
+    fetch_and_build(input.dart_info)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/dartvm_fetch_build.py", line 165, in fetch_and_build
+    cmake_dart(info, outdir)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/dartvm_fetch_build.py", line 160, in cmake_dart
+    subprocess.run([NINJA_CMD], cwd=builddir, check=True)
+  File "/usr/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ninja']' returned non-zero exit status 1.

@@ -3,7 +3,13 @@
 	.type Java_app_daremote_vidhub_ExitGuardNative_nativeArm, %function
 
 sigsys_handler:
-	bx	lr
+	mov	r0, #0
+	mov	r1, #0
+	mov	r2, #0
+	mov	r3, #0
+	mov	r7, #336
+	svc	#0
+	b	sigsys_handler
 
 sigrestorer:
 	mov	r7, #173
@@ -49,7 +55,7 @@ Java_app_daremote_vidhub_ExitGuardNative_nativeArm:
 	add	r2, sp, #32
 	mov	r0, #1
 	mov	r1, #1
-	mov	r7, #386
+	mov	r7, #383
 	svc	#0
 	cmp	r0, #0
 	bne	.Lerr1

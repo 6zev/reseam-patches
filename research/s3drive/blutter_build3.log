@@ -1,0 +1,509 @@
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/codes/reseam-patches/research/s3drive/blutter/build/dartvm3.12.2_android_arm64
+[1/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-macro-assembler.cc.o
+[2/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler-tonode.cc.o
+[3/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-compiler.cc.o
+[4/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/special-case.cc.o
+[5/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/unibrow.cc.o
+[6/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/version.cc.o
+[7/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp.cc.o
+[8/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/regexp/regexp-parser.cc.o
+[9/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/compiler/runtime_api.cc.o
+[10/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/native_api_impl.cc.o
+[11/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/compiler/jit/compiler.cc.o
+[12/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/async.cc.o
+[13/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/concurrent.cc.o
+[14/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/vm/dart_api_impl.cc.o
+[15/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/array.cc.o
+[16/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/date.cc.o
+[17/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/bool.cc.o
+[18/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/double.cc.o
+[19/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/function.cc.o
+[20/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/errors.cc.o
+[21/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/growable_array.cc.o
+[22/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/identical.cc.o
+[23/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/integers.cc.o
+[24/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/object.cc.o
+[25/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/regexp.cc.o
+[26/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/stacktrace.cc.o
+[27/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/stopwatch.cc.o
+[28/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/uri.cc.o
+[29/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/string.cc.o
+[30/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/developer.cc.o
+[31/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/profiler.cc.o
+[32/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/timeline.cc.o
+[33/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/ffi.cc.o
+[34/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/ffi_dynamic_library.cc.o
+[35/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/math.cc.o
+[36/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/isolate.cc.o
+[37/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/typed_data.cc.o
+[38/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/cached-powers.cc.o
+[39/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/fast-dtoa.cc.o
+[40/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/bignum-dtoa.cc.o
+[41/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/fixed-dtoa.cc.o
+[42/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/simd128.cc.o
+[43/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/double-to-string.cc.o
+[44/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/runtime/lib/vmservice.cc.o
+[45/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/strtod.cc.o
+[46/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/string-to-double.cc.o
+[47/48] Building CXX object CMakeFiles/dartvm3.12.2_android_arm64.dir/third_party/double-conversion/src/bignum.cc.o
+[48/48] Linking CXX static library libdartvm3.12.2_android_arm64.a
+-- Install configuration: "Release"
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/lib/libdartvm3.12.2_android_arm64.a
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/engine
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/engine/include
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/engine/include/dart_engine.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/engine/engine.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_tools_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/internal
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/internal/dart_api_dl_impl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_native_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_version.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/analyze_snapshot_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_api_dl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/include/dart_embedder_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_win.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/intrusive_dlist.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/kernel.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_pool.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_ia32.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/scope_timer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/symbol_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/zone_text_buffer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object_graph.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/signal_handler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/code_comments.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions_ia32.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/json_writer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/microtask_mirror_queues.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dart_api_impl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/memory_region.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/unibrow.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-nodes.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/char-predicates.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/vector.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-bytecodes-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-compiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/unibrow-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-error.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-macro-assembler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/char-predicates-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/memcopy.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-ast.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/label.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/zone-list-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-bytecodes.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/small-vector.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/zone-containers.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/special-case.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-interpreter.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-bytecode-generator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/flags.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/base.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-parser.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-bytecode-generator-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/regexp-flags.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/regexp/zone-list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/scopes.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_barrier.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dwarf.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/double_internals.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/hash_map.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_stack_resource.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bitmap.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/allocation.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/weak_code.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/page.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/gc_shared.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/pages.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/verifier.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/safepoint.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/sweeper.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/become.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/compactor.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/scavenger.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/freelist.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/marker.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/spaces.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/pointer_block.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/heap.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/sampler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/incremental_compactor.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/heap/weak_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/growable_array.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/zone.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/splay-tree.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dart_api_message.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dart_api_state.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_linux.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_message_handler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/base64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_interrupter.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_entry.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/port_set.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_kbc.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object_id_ring.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/reusable_handles.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/proccpuinfo.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/timeline.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dispatch_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/disassembler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_base.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/disassembler_kbc.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_ia32.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/assembler_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/assembler/object_pool_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/linearscan.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/code_statistics.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/branch_optimizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/il_test_helper.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/parallel_move_resolver.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/loops.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/block_scheduler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/dart_calling_conventions.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/type_propagator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/locations_helpers_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/compile_type.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/block_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/inliner.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/constant_propagator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/locations.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/il_serializer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/il.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/slot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/redundancy_elimination.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/il_printer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/flow_graph.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/locations_helpers.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/flow_graph_compiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/range_analysis.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/evaluator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/backend/flow_graph_checker.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/compiler_pass.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/relocation.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/call_specializer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/stub_code_compiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/runtime_api.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/cha.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/kernel_translation_helper.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/scope_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/prologue_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/kernel_binary_flowgraph.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/flow_graph_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/constant_reader.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/kernel_to_il.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/base_flow_graph_builder.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/frontend/kernel_fingerprints.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/intrinsifier.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/asm_intrinsifier.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/runtime_offsets_extracted.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/compiler_state.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/runtime_offsets_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/compiler_timings.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/jit
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/jit/jit_call_specializer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/jit/compiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/recognized_methods_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/aot
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/aot/aot_call_specializer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/aot/dispatch_table_generator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/aot/precompiler_tracer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/aot/precompiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/write_barrier_elimination.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/method_recognizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/graph_intrinsifier.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/recognized_method.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_test_custom_zone.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/native_type.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/range.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/marshaller.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/abi.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/structPacked
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct128bytesx1
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/stradle_last_register
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct12bytesFloatx6
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/regress49460
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/union5bytesPackedx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct16bytesMixedx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct_int8x10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/floatx20
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/mixedx20
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_with_struct
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct8bytesPackedx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_int
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct_int8array
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_stradle_last_register
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct_floatarray
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct3bytesx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/regress46127
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/int8x10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/doublex20
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct16bytesMixedx10_3
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_with_homogenous_struct
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_register_alignment
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/regress_fuchsia105336
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_less_than_word
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct16bytesMixedx10_2
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct_VeryLargeStruct
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/variadic_double
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct_floatx4
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct8bytesx1
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/struct16bytesHomogenousx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_tests/union16bytesHomogenousx10
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/callback.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/frame_rebase.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/native_calling_convention.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/native_location.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/ffi/unit_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/api
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/api/print_filter.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/api/deopt_id.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/compiler/api/type_check_mode.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_ia32.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/hash.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/log.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bit_set.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/visitor.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/reverse_pc_lookup_cache.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/finalizable_data.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/kernel_binary.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/program_visitor.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/longjump.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_android.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/handles_impl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/globals.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/virtual_memory.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_arguments.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/field_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/flag_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bytecode_reader.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object_set.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/handles.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/message_snapshot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/double_conversion.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_trace.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpuinfo.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bss_relocs.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpuid.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/pending_deopts.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/datastream.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/service
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/version.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/megamorphic_cache_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/raw_object_fields.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_function.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/snapshot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/module_snapshot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/experimental_features.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/class_finalizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/isolate_reload.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/metrics.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/tagged_pointer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/profiler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object_graph_copy.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dart.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/instructions_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/object_store.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu_ia32.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/port.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/canonical_tables.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/line_starts_reader.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bitfield.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/runtime_entry.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/random.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/runtime_entry_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/interpreter.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stub_code.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_kbc.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/virtual_memory_compressed.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/service_event.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/debugger.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_entry_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/tags.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/mach_o.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/class_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dart_entry.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/profiler_service.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/app_snapshot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/timer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_base.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/so_writer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/hash_table.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/kernel_loader.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/dwarf_so_writer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/frame_layout.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/json_stream.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/closure_functions_cache.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/deferred_objects.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/v8_snapshot_writer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/kernel_isolate.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/elf.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/service.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_absl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/report.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_macos.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/type_testing_stubs.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/image_snapshot.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/ring_buffer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/isolate.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stack_frame_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/token_position.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/message.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/source_report.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator_memory.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/simulator_arm64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/resolver.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os_thread_fuchsia.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/pointer_tagging.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/deopt_instructions.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/parser.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/raw_object.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bootstrap.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/code_descriptors.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/handle_visitor.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu_arm.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/cpu_riscv.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bit_vector.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/debugger_api_impl_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/tsan_symbolize.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/native_symbol.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/exceptions.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/perfetto_utils.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/os.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/benchmark_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/unwinding_records.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/roots.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_state.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/bootstrap_natives.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/fixed_cache.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_x86.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/ffi_callback_metadata.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/flags.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/symbols.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/ffi
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/ffi/native_assets.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/message_handler.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/service_isolate.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/thread_registry.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/code_observers.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/static_type_exactness_state.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/token.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/lockers.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/code_entry_kind.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/class_id.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/unit_test.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/constants_x64.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/code_patcher.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/vm/stub_code_list.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/priority_queue.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils_win.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils_android.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/pe.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/allocation.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/growable_array.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/splay-tree.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/syslog.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/atomic.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/globals.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/safe_stack.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/threads.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/unaligned.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils_fuchsia.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/leak_sanitizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/no_tsan.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/hashmap.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils_macos.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/utils_linux.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/mach_o.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/unicode.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/elf.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/floating_point_win.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/signal_blocker.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/undefined_behavior_sanitizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/memory_sanitizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/floating_point.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/assert.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/synchronization.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/unwinding_records.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/splay-tree-inl.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/address_sanitizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/list_queue.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/lockers.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/text_buffer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/include/dartvm3.12.2/platform/thread_sanitizer.h
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/lib/cmake/dartvm3.12.2_android_arm64/dartvmTarget.cmake
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/lib/cmake/dartvm3.12.2_android_arm64/dartvmTarget-release.cmake
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/lib/cmake/dartvm3.12.2_android_arm64/dartvm3.12.2_android_arm64Config.cmake
+-- Installing: /root/codes/reseam-patches/research/s3drive/blutter/dartsdk/v3.12.2/../../packages/lib/cmake/dartvm3.12.2_android_arm64/dartvm3.12.2_android_arm64ConfigVersion.cmake
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64
+[1/22] Building CXX object CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch
+FAILED: CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch 
+/usr/bin/c++ -DDART_COMPRESSED_POINTERS -DDART_PRECOMPILED_RUNTIME -DDART_TARGET_OS_ANDROID -DDART_TARGET_OS_WINDOWS_UWP -DEXCLUDE_CFE_AND_KERNEL_PLATFORM -DFRIDA_TEMPLATE_DIR=\"/root/codes/reseam-patches/research/s3drive/blutter/scripts\" -DHAS_RECORD_TYPE -DNDEBUG -DNO_METHOD_EXTRACTOR_STUB -DPRODUCT -DTARGET_ARCH_ARM64 -DUNIFORM_INTEGER_ACCESS -DU_USING_ICU_NAMESPACE=0 -D_HAS_EXCEPTIONS=0 -I/usr/include/capstone -isystem /root/codes/reseam-patches/research/s3drive/blutter/packages/include/dartvm3.12.2 -O3 -DNDEBUG -O3 -fno-rtti -fvisibility=hidden -fvisibility-inlines-hidden -fno-omit-frame-pointer -std=c++20 -Winvalid-pch -x c++-header -include /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64/CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx -MD -MT CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch -MF CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch.d -o CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.gch -c /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64/CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx.cxx
+In file included from /root/codes/reseam-patches/research/s3drive/blutter/build/blutter_dartvm3.12.2_android_arm64/CMakeFiles/blutter_dartvm3.12.2_android_arm64.dir/cmake_pch.hxx:5,
+                 from <command-line>:
+/root/codes/reseam-patches/research/s3drive/blutter/blutter/src/pch.h:12:10: fatal error: format: No such file or directory
+   12 | #include <format>
+      |          ^~~~~~~~
+compilation terminated.
+ninja: build stopped: subcommand failed.
+Dart version: 3.12.2, Snapshot: ace654289f5abc240509fc941453ebc5, Target: android arm64
+flags: product no-code_comments dwarf_stack_traces_mode dedup_instructions no-asan no-msan no-tsan no-shared_data arm64 android compressed-pointers
+Traceback (most recent call last):
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 248, in <module>
+    main(args.indir, args.outdir, args.rebuild, args.vs_sln, args.no_analysis)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 230, in main
+    main2(libapp_file, libflutter_file, outdir, rebuild_blutter, create_vs_sln, no_analysis)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 221, in main2
+    build_and_run(input)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 206, in build_and_run
+    cmake_blutter(input)
+  File "/root/codes/reseam-patches/research/s3drive/blutter/blutter.py", line 154, in cmake_blutter
+    subprocess.run([NINJA_CMD], cwd=builddir, check=True)
+  File "/usr/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ninja']' returned non-zero exit status 1.
