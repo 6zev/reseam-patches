@@ -18,6 +18,15 @@ private var realLoader: ClassLoader? = null
 @Volatile
 private var initialized = false
 
+@Volatile
+private var stopSeeding = false
+
+@Volatile
+private var licensesInjected = false
+
+@Volatile
+private var purchaseField: java.lang.reflect.Field? = null
+
 private val PREFS_NAMES = arrayOf(
     "VHLicensePrefs",
     "licenses",
@@ -62,6 +71,7 @@ private fun loadClass(loader: ClassLoader, names: Array<String>): Class<*>? {
 }
 
 private fun seedPreferences(context: Context) {
+    if (stopSeeding) return
     for (name in PREFS_NAMES) {
         val prefs: SharedPreferences
         try {
@@ -82,19 +92,21 @@ private fun seedPreferences(context: Context) {
     }
 }
 
-private fun injectLicenses(context: Context) {
+@Synchronized
+private fun injectLicenses(context: Context): Boolean {
+    if (licensesInjected) return true
     try {
         val loader = realLoader
             ?: Thread.currentThread().contextClassLoader
             ?: context.classLoader
-            ?: return
-        val helper = loadClass(loader, CLASS_NAMES) ?: return
-        val licenseClass = loadClass(loader, LICENSE_CLASS_NAMES) ?: return
+            ?: return false
+        val helper = loadClass(loader, CLASS_NAMES) ?: return false
+        val licenseClass = loadClass(loader, LICENSE_CLASS_NAMES) ?: return false
 
         val constructor: Constructor<*> = try {
             licenseClass.getDeclaredConstructor(Integer.TYPE, String::class.java)
         } catch (_: Throwable) {
-            licenseClass.declaredConstructors.firstOrNull() ?: return
+            licenseClass.declaredConstructors.firstOrNull() ?: return false
         }
         constructor.isAccessible = true
         val license = if (constructor.parameterTypes.size == 2 &&
@@ -115,7 +127,10 @@ private fun injectLicenses(context: Context) {
             } catch (_: Throwable) {
             }
         }
+        licensesInjected = true
+        return true
     } catch (_: Throwable) {
+        return false
     }
 }
 
@@ -138,13 +153,22 @@ private fun neutralizeActivity(activity: Activity) {
     } catch (_: Throwable) {
     }
     if (name.contains("VideoPlayActivity")) {
+        val cached = purchaseField
+        if (cached != null) {
+            try {
+                cached.set(activity, false)
+                return
+            } catch (_: Throwable) {
+            }
+        }
         var cls: Class<*>? = activity.javaClass
         while (cls != null) {
             try {
                 val field = cls.getDeclaredField("needShowPurchase")
-                field.isAccessible = true
                 if (field.type == Boolean::class.javaPrimitiveType || field.type == java.lang.Boolean::class.java) {
+                    field.isAccessible = true
                     field.set(activity, false)
+                    purchaseField = field
                     return
                 }
             } catch (_: Throwable) {
@@ -217,15 +241,15 @@ fun init(context: Context) {
     }
 
     Thread {
-        var rounds = 0
-        while (rounds < 40) {
+        for (round in 0 until 8) {
             try {
-                Thread.sleep(1500)
+                Thread.sleep(400)
+                if (stopSeeding) break
                 seedPreferences(app)
-                injectLicenses(app)
+                if (injectLicenses(app)) break
             } catch (_: Throwable) {
             }
-            rounds++
         }
+        stopSeeding = true
     }.apply { isDaemon = true }.start()
 }
