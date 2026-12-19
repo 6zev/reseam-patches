@@ -37,6 +37,16 @@ private val PROFILES = listOf(
         ),
     ),
     VersionProfile(
+        "1.18.2",
+        14943120,
+        listOf(
+            NativePatch(0xd57c34, "20f05ff8007c4cd37047409110ca46f9f00500a9fe0300aabe7a7ef8c0033fd600042036", "00042036", "20000014", "hasAnyPaidPlan -> true"),
+            NativePatch(0xdb97b8, "a1031ff8640dfc9701f05ff8217c4cd37047409110ca46f9f00100a9e00301aafe0300aabe7a7ef8c0033fd660002037", "60002037", "1f2003d5", "hasUltimate -> true"),
+            NativePatch(0x8d428c, "20f05ff8007c4cd37047409110ce46f9f00500a9fe0300aabe7a7ef8c0033fd680002037", "80002037", "1f2003d5", "plan label -> Business"),
+            NativePatch(0x912f3c, "04f05ff8847c4cd37047409110ce46f9f00100a9e00304aafe0300aabe7a7ef8c0033fd6e0012037", "e0012037", "1f2003d5", "paid UI branch"),
+        ),
+    ),
+    VersionProfile(
         "1.18.4",
         15008656,
         listOf(
@@ -91,9 +101,7 @@ fun PatchRuntime.patchS3DriveNative() {
         seen++
         val bytes = apk.read(LIBAPP) ?: error("Cannot read $LIBAPP")
         val ordered = PROFILES.sortedByDescending { it.size == bytes.size }
-        val match = ordered.firstOrNull { profile ->
-            (profile.size == 0 || profile.size == bytes.size) && applyProfile(bytes.copyOf(), profile)
-        }
+        val match = ordered.firstOrNull { applyProfile(bytes.copyOf(), it) }
         if (match == null) {
             log.warn("S3Drive libapp.so ${bytes.size} bytes: no supported version matched, skipping patch")
             return@forEach

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="unlock_ultimate">Unlock Ultimate / Business</string>
-    <string name="unlock_ultimate_description">Forces the Dart AOT entitlement gates in arm64 libapp.so to report an active paid plan: hasAnyPaidPlan and hasUltimate always return true, the plan label becomes Business and the paid UI branch is taken. Supports S3Drive 1.18.1 and 1.18.4; version-tolerant via unique byte signatures. Unsupported versions are skipped with a clear warning instead of crashing.</string>
+    <string name="unlock_ultimate_description">Forces the Dart AOT entitlement gates in arm64 libapp.so to report an active paid plan: hasAnyPaidPlan and hasUltimate always return true, the plan label becomes Business and the paid UI branch is taken. Supports S3Drive 1.18.1, 1.18.2 and 1.18.4; version-tolerant via unique byte signatures. Unsupported versions are skipped with a clear warning instead of crashing.</string>
 </resources>
