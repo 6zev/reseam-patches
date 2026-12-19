@@ -5,15 +5,21 @@
 sigsys_handler:
 	bx	lr
 
+sigrestorer:
+	mov	r7, #173
+	svc	#0
+
 Java_app_daremote_vidhub_ExitGuardNative_nativeArm:
 	sub	sp, sp, #64
 	str	lr, [sp, #60]
 
 	adr	r9, sigsys_handler
 	str	r9, [sp, #8]
-	mov	r9, #0
+	mov	r9, #0x04000000
 	str	r9, [sp, #12]
+	adr	r9, sigrestorer
 	str	r9, [sp, #16]
+	mov	r9, #0
 	str	r9, [sp, #20]
 	str	r9, [sp, #24]
 

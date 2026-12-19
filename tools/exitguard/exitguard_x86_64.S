@@ -5,13 +5,18 @@
 sigsys_handler:
 	ret
 
+sigrestorer:
+	movl	$15, %eax
+	syscall
+
 Java_app_daremote_vidhub_ExitGuardNative_nativeArm:
 	subq	$64, %rsp
 
 	leaq	sigsys_handler(%rip), %rax
 	movq	%rax, (%rsp)
-	movq	$0, 8(%rsp)
-	movq	$0, 16(%rsp)
+	movq	$0x04000000, 8(%rsp)
+	leaq	sigrestorer(%rip), %rax
+	movq	%rax, 16(%rsp)
 	movq	$0, 24(%rsp)
 
 	movl	$13, %eax
