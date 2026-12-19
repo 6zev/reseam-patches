@@ -48,6 +48,13 @@ class (`defpackage.pr3`) targets:
 | `...ui.videoplay.activity.VideoPlayActivity` | `needShowPurchase` | `false` |
 | `com.netease.nis.wrapper.NEDialog` | `showRiskMessage`/`showDialog`/`showProbation`/`showToast`/`exitApp` | suppressed |
 
+The install-source ("install from official source") gate is driven by the
+NIS shell risk dialog. The patch disables `NEDialog.showRiskMessage(int,
+String)`, `showDialog(Context, String)`, `showProbation(String)`,
+`showToast(Context, String)` with `alwaysReturn` and forces
+`exitApp(Context)` to return `false`; the injected code also sets
+`MyApplication.mOfficial = true` as a best-effort marker.
+
 Leaked preference keys: `VHLicensePrefs`, `encrypted_licenses`,
 `encrypted_licenses_iv`, `licenses`, `licenses_response_key`,
 `licenses_api_key`, `licenses_api_secret`, `iap_licenses_updated`, `logon`,

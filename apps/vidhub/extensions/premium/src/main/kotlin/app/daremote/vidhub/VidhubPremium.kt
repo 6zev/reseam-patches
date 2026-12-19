@@ -182,6 +182,13 @@ fun init(context: Context) {
     if (initialized) return
     initialized = true
     val app = context.applicationContext as? Application ?: return
+    try {
+        val shell = Class.forName("com.netease.nis.wrapper.MyApplication", false, app.classLoader)
+        val official = shell.getDeclaredField("mOfficial")
+        official.isAccessible = true
+        official.setBoolean(null, true)
+    } catch (_: Throwable) {
+    }
     seedPreferences(app)
     try {
         app.registerActivityLifecycleCallbacks(Callbacks(app))
