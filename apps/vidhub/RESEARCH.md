@@ -1,6 +1,9 @@
 # VidHub reverse-engineering notes
 
-Target: `com.oumi.utility.media.hub` 3.0.4 (versionCode 329), XAPK from APKPure.
+Targets: `com.oumi.utility.media.hub` (TV) and `com.mac.utility.media.hub`
+(mobile), all versions. Analysis was done on the 3.0.4 (versionCode 329) TV
+XAPK from APKPure; the other package uses the same internal
+`com.mac.utility.media.hub.*` license classes, so the same hook applies.
 
 ## Framework
 

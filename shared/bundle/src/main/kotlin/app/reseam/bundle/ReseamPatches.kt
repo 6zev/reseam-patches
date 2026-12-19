@@ -7,7 +7,7 @@ import app.reseam.runtime.Reseam
 import app.reseam.runtime.ReseamBundle
 
 object ReseamPatches {
-    const val NAME = "daremote-patches"
+    const val NAME = "6zev-patches"
 
     fun bundle(): ReseamBundle = Reseam.bundle(NAME)
 }

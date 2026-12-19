@@ -8,7 +8,7 @@ export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-arm64}
 INPUT=${1:-/tmp/daremote_winudf.xapk}
 RESEAM=${RESEAM:-reseam}
 KEY=${RESEAM_TRUST_KEY:-4d0e1fce07467c37ebfb6424c542902f8d7dde9ff826b88191da9ec923d2055a}
-BUNDLE=build/reseam/daremote-patches.reseam
+BUNDLE=build/reseam/6zev-patches.reseam
 
 ./gradlew bundle --no-daemon
 

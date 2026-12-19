@@ -37,9 +37,9 @@ jobs:
         run: ./gradlew bundle --no-daemon
 
       - name: Verify bundle
-        run: reseam bundle list build/reseam/daremote-patches.reseam
+        run: reseam bundle list build/reseam/6zev-patches.reseam
 
       - uses: actions/upload-artifact@v4
         with:
-          name: daremote-patches
+          name: 6zev-patches
           path: build/reseam/*.reseam

@@ -6,7 +6,7 @@ import app.reseam.patch.patch
 
 val unlockPremium = patch(VidhubPatchStrings.unlockPremium) {
     description(VidhubPatchStrings.unlockPremiumDescription)
-    compatibleWith(VIDHUB)
+    compatibleWith(VIDHUB, VIDHUB_MOBILE)
     execute {
         shellApplicationOnCreate.after {
             VidhubPremium.init(thisObject)

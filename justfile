@@ -16,4 +16,4 @@ check: cli
 release tag: cli
     echo "$BUNDLE_SIGNING_KEY_B64" | base64 -d > "$RESEAM_BUNDLE_KEY"
     {{ gradle }} bundle -PreleaseTag={{ tag }}
-    "$RESEAM_BIN" release patches build/reseam/daremote-patches.reseam --tag {{ tag }}
+    "$RESEAM_BIN" release patches build/reseam/6zev-patches.reseam --tag {{ tag }}
