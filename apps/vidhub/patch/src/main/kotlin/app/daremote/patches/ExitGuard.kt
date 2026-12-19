@@ -3,7 +3,7 @@ package app.daremote.patches
 import app.reseam.patch.PatchRuntime
 
 private val NATIVE_LIBRARY = Regex("""lib/([^/]+)/[^/]+\.so""")
-private val EXIT_GUARD_ABIS = setOf("arm64-v8a")
+private val EXIT_GUARD_ABIS = setOf("arm64-v8a", "armeabi-v7a", "x86_64")
 
 /**
  * Adds the bundled libexitguard.so next to the app's own native libraries for every ABI it ships
