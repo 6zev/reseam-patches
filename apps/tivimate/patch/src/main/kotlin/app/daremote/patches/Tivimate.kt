@@ -5,68 +5,79 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 
 const val TIVIMATE = "ar.tvplayer.tv"
 
+private val applicationClass = klass("ar.tvplayer.tv.ProtectedTvPlayerApplication")
+
 /**
- * The gate class is obfuscated into a library package, but it keeps the strings
- * of the checks it performs. Those strings survive obfuscation and identify it
- * across versions; the method itself is found inside that class by shape.
+ * 4.6.x and earlier keep the entitlement gate in a visible dex. Newer releases
+ * (5.x, DexProtector) move it into an encrypted dex, so this target is optional:
+ * the patch logs and continues if it is absent.
  */
-private val protectionClass = klass("TiviMate protection class") {
+private val legacyProtectionClass = klass("TiviMate legacy protection class") {
     strings("helloworld")
     first()
 }
 
-private val appInfoClass = klass("TiviMate app-info class") {
+private val legacyAppInfoClass = klass("TiviMate legacy app-info class") {
     strings("lastCheckAppInfoCallTime2")
 }
 
-/** Central premium gate: called from well over a hundred places in the app. */
-val premiumGate = method("TiviMate premium gate") {
-    inClass(protectionClass)
+/** Run after the application starts so injected code can seed the hidden entitlement state. */
+val applicationOnCreate = applicationClass.method("onCreate")
+
+/**
+ * Present in both eras: a private no-argument void method on the application
+ * class that compares the signing certificate. 5.x throws from it, so it must
+ * be neutralised even when the old gate is gone.
+ */
+val certificateCheck = applicationClass.methods("certificate check") {
+    returns(Type.Void)
+    paramCount(0)
+    calls { name("getPackageInfo") }
+}.single { true }
+
+val legacyPremiumGate = method("TiviMate premium gate") {
+    inClass(legacyProtectionClass)
     returns(Type.Boolean)
     paramCount(0)
     literals(2)
     custom { instructions.any { it.opcode == Opcode.AGET_OBJECT } }
 }
 
-/** Signature check #1, sets AbstractC4581.f17152. */
-val signatureCheck1 = method("TiviMate signature check 1") {
-    inClass(protectionClass)
+val legacySignatureCheck1 = method("TiviMate signature check 1") {
+    inClass(legacyProtectionClass)
     returns(Type.Boolean)
     paramCount(0)
     literals(107, 125, 96, 28)
 }
 
-/** Signature check #2, sets AbstractC4753.f17641. */
-val signatureCheck2 = method("TiviMate signature check 2") {
-    inClass(appInfoClass)
+val legacySignatureCheck2 = method("TiviMate signature check 2") {
+    inClass(legacyAppInfoClass)
     returns(Type.Boolean)
     paramCount(0)
     literals(85, 51, 49, 22)
 }
 
-/** Signature check #3, sets AbstractC4785.f17781. */
-val signatureCheck3 = method("TiviMate signature check 3") {
-    inClass(appInfoClass)
+val legacySignatureCheck3 = method("TiviMate signature check 3") {
+    inClass(legacyAppInfoClass)
     returns(Type.Boolean)
     paramCount(1)
     param(0, Type.Context)
     literals(97, 72, 44, 55, 71)
 }
 
-/** Trial-window check that would otherwise wipe the entitlement string. */
-val trialCheck = method("TiviMate trial check") {
-    inClass(appInfoClass)
+val legacyTrialCheck = method("TiviMate trial check") {
+    inClass(legacyAppInfoClass)
     returns(Type.Boolean)
     paramCount(0)
     strings("lastCheckAppInfoCallTime2")
 }
 
-/** Same trial-window logic in the protection class. */
-val protectionTrialCheck = method("TiviMate protection trial check") {
-    inClass(protectionClass)
+val legacyProtectionTrialCheck = method("TiviMate protection trial check") {
+    inClass(legacyProtectionClass)
     returns(Type.Boolean)
     paramCount(0)
     literals(5, 14)

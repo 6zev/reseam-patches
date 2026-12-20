@@ -1,25 +1,40 @@
 package app.daremote.patches
 
+import app.daremote.tivimate.bindings.TivimatePremium
+import app.reseam.patch.PatchLogger
+import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.patch
+
+private fun PatchLogger.optional(label: String, block: () -> Unit) {
+    try {
+        block()
+    } catch (t: Throwable) {
+        warn("TiviMate $label not present in this version: ${t.message?.lineSequence()?.firstOrNull() ?: t.javaClass.simpleName}")
+    }
+}
 
 val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
     description(TivimatePatchStrings.unlockPremiumDescription)
     compatibleWith(TIVIMATE)
     execute {
-        // The gate has no side effects; every premium setting and feature reads it.
-        premiumGate.alwaysReturn(true)
+        // Every recent release verifies the signing certificate from the
+        // application class; a re-signed APK must skip that check.
+        certificateCheck.alwaysReturn()
 
-        // Re-signing changes the certificate bytes these checks compare. Their
-        // result flags all default to true, so returning true without running the
-        // original body leaves the app in its trusted state.
-        signatureCheck1.alwaysReturn(true)
-        signatureCheck2.alwaysReturn(true)
-        signatureCheck3.alwaysReturn(true)
+        // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon
+        // as the application is up, using reflection over the hidden domain class.
+        applicationOnCreate.after {
+            TivimatePremium.init(thisObject)
+        }
 
-        // Keep the entitlement string alive instead of clearing it after the
-        // trial window, in both copies of the check.
-        trialCheck.alwaysReturn(true)
-        protectionTrialCheck.alwaysReturn(true)
+        // Older releases expose the gate and checks in a visible dex. Keep them
+        // working without making them mandatory on 5.x.
+        log.optional("premium gate") { legacyPremiumGate.alwaysReturn(true) }
+        log.optional("signature check 1") { legacySignatureCheck1.alwaysReturn(true) }
+        log.optional("signature check 2") { legacySignatureCheck2.alwaysReturn(true) }
+        log.optional("signature check 3") { legacySignatureCheck3.alwaysReturn(true) }
+        log.optional("trial check") { legacyTrialCheck.alwaysReturn(true) }
+        log.optional("protection trial check") { legacyProtectionTrialCheck.alwaysReturn(true) }
     }
 }
