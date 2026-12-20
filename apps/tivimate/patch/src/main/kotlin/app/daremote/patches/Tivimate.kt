@@ -2,6 +2,7 @@ package app.daremote.patches
 
 import app.reseam.patch.Type
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -48,9 +49,30 @@ val certificateCheck = applicationClass.methods("certificate check") {
 val guardThrows = methods("tamper throw helpers") {
     returns(Type.Void)
     custom {
-        owner.contains("ProtectedTvPlayerApplication") &&
+        (owner.contains("ProtectedTvPlayerApplication") || owner.contains("tvplayer")) &&
             (parameterTypes.any { it == "java.lang.Throwable" } ||
                 instructions.any { it.opcode == Opcode.THROW })
+    }
+}
+
+/**
+ * 4.6.x extracts a temporary native checker, loads it with System.load and
+ * deletes it. Emptying the loader skips that check without touching the
+ * libraries needed to decrypt the app's hidden dex.
+ */
+val dynamicCheckLoaders = methods("dynamic check loaders") {
+    returns(Type.Void)
+    custom { owner.contains("tvplayer") && instructions.any { it.methodRef?.name == "load" } }
+}
+
+/** Common hard-exit calls used by protectors when a check fails. */
+val hardExits = methods("hard exit calls") {
+    returns(Type.Void)
+    custom {
+        owner.contains("tvplayer") && instructions.any { ins ->
+            val name = ins.methodRef?.name
+            name == "exit" || name == "halt" || name == "killProcess"
+        }
     }
 }
 

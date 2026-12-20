@@ -26,7 +26,19 @@ val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
         // a few void helpers. Empty them so a detected modification cannot kill
         // the app before the hidden dex is usable.
         log.optional("tamper throw helpers") {
-            guardThrows.all.forEach { it.alwaysReturn() }
+            val helpers = guardThrows.all
+            helpers.forEach { it.alwaysReturn() }
+            log.info("TiviMate neutralised ${helpers.size} tamper throw helpers")
+        }
+        log.optional("dynamic check loaders") {
+            val loaders = dynamicCheckLoaders.all
+            loaders.forEach { it.alwaysReturn() }
+            log.info("TiviMate neutralised ${loaders.size} dynamic check loaders")
+        }
+        log.optional("hard exit calls") {
+            val exits = hardExits.all
+            exits.forEach { it.alwaysReturn() }
+            log.info("TiviMate neutralised ${exits.size} hard exit helpers")
         }
 
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon
