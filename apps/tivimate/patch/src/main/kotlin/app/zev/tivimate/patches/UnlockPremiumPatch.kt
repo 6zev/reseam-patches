@@ -51,17 +51,6 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             log.info("TiviMate redirected ${guards.size} native guards")
         }
 
-        // DexProtector reads the signing certificate through the application's
-        // PackageManager. Override it so the original certificate is reported
-        // while the rest of the APK is patched and re-signed.
-        applicationClass.addMethod(
-            "getPackageManager",
-            "()Landroid/content/pm/PackageManager;",
-            app.reseam.patch.dex.AccessFlags.PUBLIC,
-        ) {
-            returnValue(call(TivimatePremium.patchedPackageManager, thisObject))
-        }
-
         // Make the protector read the untouched APK that is staged from the
         // bundle, while the app itself runs from the patched dex.
         files.copy(
