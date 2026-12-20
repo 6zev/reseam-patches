@@ -111,7 +111,13 @@ private var cachedPackageManager: PackageManager? = null
 
 @Export
 fun originalApkPath(context: Context): String {
-    val target = File(context.filesDir, "reseam-original.apk")
+    val filesDir = try {
+        context.filesDir
+    } catch (_: Throwable) {
+        File("/data/data/ar.tvplayer.tv/files")
+    }
+    filesDir.mkdirs()
+    val target = File(filesDir, "reseam-original.apk")
     if (!target.exists() || target.length() < 1_000_000L) {
         try {
             context.assets.open("reseam-patches/tivimate-original.apk").use { input ->

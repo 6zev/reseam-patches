@@ -69,7 +69,7 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             "assets/reseam-patches/tivimate-original.apk",
         )
         applicationAttachBaseContext.before {
-            TivimatePremium.originalApkPath(thisObject)
+            TivimatePremium.originalApkPath(param(0))
         }
         applicationClass.addMethod(
             "getPackageCodePath",
