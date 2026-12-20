@@ -39,6 +39,21 @@ val certificateCheck = applicationClass.methods("certificate check") {
     calls { name("getPackageInfo") }
 }.single { true }
 
+/**
+ * DexProtector reports a detected modification by throwing its obfuscated
+ * MessageGuardException from a small set of void helpers on the application
+ * class or its inner Runnable. Turning those helpers into no-ops keeps the
+ * process alive after the certificate check has been skipped.
+ */
+val guardThrows = methods("tamper throw helpers") {
+    returns(Type.Void)
+    custom {
+        owner.contains("ProtectedTvPlayerApplication") &&
+            (parameterTypes.any { it == "java.lang.Throwable" } ||
+                instructions.any { it.opcode == Opcode.THROW })
+    }
+}
+
 val legacyPremiumGate = method("TiviMate premium gate") {
     inClass(legacyProtectionClass)
     returns(Type.Boolean)

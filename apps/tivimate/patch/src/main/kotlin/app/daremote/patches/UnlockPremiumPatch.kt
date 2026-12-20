@@ -22,6 +22,13 @@ val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
         // application class; a re-signed APK must skip that check.
         certificateCheck.alwaysReturn()
 
+        // DexProtector's failure path throws an obfuscated RuntimeException from
+        // a few void helpers. Empty them so a detected modification cannot kill
+        // the app before the hidden dex is usable.
+        log.optional("tamper throw helpers") {
+            guardThrows.all.forEach { it.alwaysReturn() }
+        }
+
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon
         // as the application is up, using reflection over the hidden domain class.
         applicationOnCreate.after {
