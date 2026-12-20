@@ -93,6 +93,10 @@ private fun seedDomain(loader: ClassLoader) {
 }
 
 @Export
+fun noopGuard() {
+}
+
+@Export
 fun init(context: Context) {
     if (initialized) return
     initialized = true

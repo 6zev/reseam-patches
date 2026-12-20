@@ -41,6 +41,14 @@ val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
             log.info("TiviMate neutralised ${exits.size} hard exit helpers")
         }
 
+        // 5.3.x throws TerminateException straight out of JNI from a native
+        // void guard in onCreate; redirect it to an injected no-op.
+        log.optional("native guards") {
+            val guards = nativeGuards
+            guards.forEach { bytecode.redirectCalls(it.ref, TivimatePremium.noopGuard) }
+            log.info("TiviMate redirected ${guards.size} native guards")
+        }
+
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon
         // as the application is up, using reflection over the hidden domain class.
         applicationOnCreate.after {

@@ -1,6 +1,7 @@
 package app.daremote.patches
 
 import app.reseam.patch.Type
+import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -75,6 +76,18 @@ val hardExits = methods("hard exit calls") {
         }
     }
 }
+
+/**
+ * 5.3.x calls a private native void method from onCreate as its integrity
+ * check. It throws directly from JNI, so no Java throw helper can catch it;
+ * redirect the call to a no-op instead. The native methods returning values
+ * (dex decryption, string decoding) are deliberately left alone.
+ */
+val nativeGuards = applicationClass.methods("native guards") {
+    flags(AccessFlags.NATIVE)
+    returns(Type.Void)
+    paramCount(0)
+}.all
 
 val legacyPremiumGate = method("TiviMate premium gate") {
     inClass(legacyProtectionClass)
