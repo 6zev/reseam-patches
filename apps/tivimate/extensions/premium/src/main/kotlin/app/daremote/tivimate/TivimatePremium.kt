@@ -5,7 +5,10 @@ package app.zev.tivimate
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
 import android.util.Log
+import java.io.File
+import java.io.FileOutputStream
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
@@ -105,6 +108,28 @@ private const val ORIGINAL_CERT =
 
 @Volatile
 private var cachedPackageManager: PackageManager? = null
+
+@Export
+fun originalApkPath(context: Context): String {
+    val target = File(context.filesDir, "reseam-original.apk")
+    if (!target.exists() || target.length() < 1_000_000L) {
+        try {
+            context.assets.open("reseam-patches/tivimate-original.apk").use { input ->
+                FileOutputStream(target).use { output -> input.copyTo(output) }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "cannot stage original APK: ${t.message}")
+        }
+    }
+    return target.absolutePath
+}
+
+@Export
+fun patchedApplicationInfo(context: Context): ApplicationInfo {
+    val info = context.packageManager.getApplicationInfo(context.packageName, 0)
+    info.sourceDir = originalApkPath(context)
+    return info
+}
 
 @Export
 fun patchedPackageManager(app: Application): PackageManager {

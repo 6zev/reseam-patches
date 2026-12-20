@@ -5,6 +5,7 @@ import app.reseam.patch.PatchLogger
 import app.reseam.patch.after
 import app.reseam.patch.addMethod
 import app.reseam.patch.alwaysReturn
+import app.reseam.patch.before
 import app.reseam.patch.patch
 
 private fun PatchLogger.optional(label: String, block: () -> Unit) {
@@ -59,6 +60,30 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             app.reseam.patch.dex.AccessFlags.PUBLIC,
         ) {
             returnValue(call(TivimatePremium.patchedPackageManager, thisObject))
+        }
+
+        // Make the protector read the untouched APK that is staged from the
+        // bundle, while the app itself runs from the patched dex.
+        files.copy(
+            "resources/tivimate-original.apk",
+            "assets/reseam-patches/tivimate-original.apk",
+        )
+        applicationAttachBaseContext.before {
+            TivimatePremium.originalApkPath(thisObject)
+        }
+        applicationClass.addMethod(
+            "getPackageCodePath",
+            "()Ljava/lang/String;",
+            app.reseam.patch.dex.AccessFlags.PUBLIC,
+        ) {
+            returnValue(call(TivimatePremium.originalApkPath, thisObject))
+        }
+        applicationClass.addMethod(
+            "getApplicationInfo",
+            "()Landroid/content/pm/ApplicationInfo;",
+            app.reseam.patch.dex.AccessFlags.PUBLIC,
+        ) {
+            returnValue(call(TivimatePremium.patchedApplicationInfo, thisObject))
         }
 
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon

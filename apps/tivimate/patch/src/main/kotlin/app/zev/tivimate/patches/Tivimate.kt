@@ -29,6 +29,7 @@ private val legacyAppInfoClass = klass("TiviMate legacy app-info class") {
 
 /** Run after the application starts so injected code can seed the hidden entitlement state. */
 val applicationOnCreate = applicationClass.method("onCreate")
+val applicationAttachBaseContext = applicationClass.method("attachBaseContext")
 
 /**
  * Present in both eras: a private no-argument void method on the application
