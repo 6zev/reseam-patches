@@ -3,7 +3,7 @@
 
 @file:JvmName("GoogleSignIn")
 
-package app.daremote.gmscore.signin
+package app.zev.gmscore.signin
 
 import android.os.Parcelable
 import app.reseam.runtime.Export

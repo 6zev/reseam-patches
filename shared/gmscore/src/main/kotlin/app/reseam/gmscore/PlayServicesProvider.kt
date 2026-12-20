@@ -3,14 +3,14 @@
 
 @file:JvmName("PlayServicesProvider")
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
-import app.daremote.gmscore.settings.GmsCoreSettings
-import app.daremote.gmscore.signin.TokenService
-import app.daremote.gmscore.signin.builtInName
+import app.zev.gmscore.settings.GmsCoreSettings
+import app.zev.gmscore.signin.TokenService
+import app.zev.gmscore.signin.builtInName
 import app.reseam.runtime.Export
 
 private const val GOOGLE = "com.google"

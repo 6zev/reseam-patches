@@ -1,4 +1,4 @@
-reseamStrings { objectName = "app.daremote.patches.TivimatePatchStrings" }
+reseamStrings { objectName = "app.zev.patches.TivimatePatchStrings" }
 
 dependencies {
     compileOnly(project(":shared:bundle:patch"))

@@ -3,7 +3,7 @@
 
 @file:JvmName("GmsCoreSupport")
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -14,13 +14,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
-import app.daremote.bundle.Logger
-import app.daremote.bundle.showToast
-import app.daremote.gmscore.settings.GmsCoreStrings
-import app.daremote.gmscore.signin.askToAllowKeyring
-import app.daremote.gmscore.signin.askToSignInAgain
-import app.daremote.gmscore.signin.showSignInBar
-import app.daremote.gmscore.signin.updateKeyring
+import app.zev.bundle.Logger
+import app.zev.bundle.showToast
+import app.zev.gmscore.settings.GmsCoreStrings
+import app.zev.gmscore.signin.askToAllowKeyring
+import app.zev.gmscore.signin.askToSignInAgain
+import app.zev.gmscore.signin.showSignInBar
+import app.zev.gmscore.signin.updateKeyring
 import app.reseam.runtime.Export
 
 @Export

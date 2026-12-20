@@ -1,6 +1,6 @@
 @file:JvmName("ProUnlock")
 
-package app.daremote.pro
+package app.zev.pro
 
 import android.app.Application
 import android.content.Context

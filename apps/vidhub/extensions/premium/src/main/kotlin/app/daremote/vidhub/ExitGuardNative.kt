@@ -1,4 +1,4 @@
-package app.daremote.vidhub
+package app.zev.vidhub
 
 /**
  * JNI surface of the bundled libexitguard.so. The library installs a SIGSYS handler and a seccomp

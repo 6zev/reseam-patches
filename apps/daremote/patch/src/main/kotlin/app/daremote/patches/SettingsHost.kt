@@ -1,9 +1,9 @@
-package app.daremote.patches
+package app.zev.patches
 
-import app.daremote.gmscore.settings.GmsCoreStrings
+import app.zev.gmscore.settings.GmsCoreStrings
 import app.reseam.patch.settings.settingsHost
-import app.daremote.patches.bundle.reseamAbout
-import app.daremote.patches.bundle.reseamBrand
+import app.zev.patches.bundle.reseamAbout
+import app.zev.patches.bundle.reseamBrand
 
 val daremoteSettings = settingsHost("daremote") {
     compatibleWith(DAREMOTE)

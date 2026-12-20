@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.patches.gmscore
+package app.zev.patches.gmscore
 
-import app.daremote.gmscore.signin.bindings.GoogleIdActivity
-import app.daremote.gmscore.signin.bindings.GoogleIdSignIn
+import app.zev.gmscore.signin.bindings.GoogleIdActivity
+import app.zev.gmscore.signin.bindings.GoogleIdSignIn
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn

@@ -1,6 +1,6 @@
 	.text
-	.global Java_app_daremote_vidhub_ExitGuardNative_nativeArm
-	.type Java_app_daremote_vidhub_ExitGuardNative_nativeArm, %function
+	.global Java_app_zev_vidhub_ExitGuardNative_nativeArm
+	.type Java_app_zev_vidhub_ExitGuardNative_nativeArm, %function
 
 sigsys_handler:
 	mov	r0, #0
@@ -15,7 +15,7 @@ sigrestorer:
 	mov	r7, #173
 	svc	#0
 
-Java_app_daremote_vidhub_ExitGuardNative_nativeArm:
+Java_app_zev_vidhub_ExitGuardNative_nativeArm:
 	sub	sp, sp, #64
 	str	lr, [sp, #60]
 

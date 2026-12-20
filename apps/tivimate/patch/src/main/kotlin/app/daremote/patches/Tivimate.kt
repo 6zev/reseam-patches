@@ -1,4 +1,4 @@
-package app.daremote.patches
+package app.zev.patches
 
 import app.reseam.patch.Type
 import app.reseam.patch.dex.AccessFlags

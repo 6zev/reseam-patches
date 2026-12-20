@@ -1,6 +1,6 @@
-package app.daremote.patches
+package app.zev.patches
 
-import app.daremote.tivimate.bindings.TivimatePremium
+import app.zev.tivimate.bindings.TivimatePremium
 import app.reseam.patch.PatchLogger
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn

@@ -21,7 +21,7 @@ Currently:
 - `apps/s3drive` — Unlock Ultimate / Business for S3Drive (`com.s3.drive.file.explorer.storage.cloud.manager`) by patching the Dart AOT entitlement gates in `libapp.so`.
 - `apps/tivimate` — Unlock Premium for TiviMate (`ar.tvplayer.tv`): forces the central entitlement gate and neutralises the three signature/anti-tamper checks that reject a re-signed APK.
 - `apps/universal` — Enable debugging (off by default).
-- `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.daremote.*` namespace so they do not collide with the official bundle inside Reseam Manager.
+- `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.zev.*` namespace so they do not collide with the official bundle inside Reseam Manager.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add an app.
 

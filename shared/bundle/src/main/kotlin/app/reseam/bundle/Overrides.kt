@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.bundle
+package app.zev.bundle
 
 /**
  * `key=value` entries separated by commas or line breaks, as users write flag overrides. A value in

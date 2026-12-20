@@ -1,6 +1,6 @@
-package app.daremote.patches
+package app.zev.patches
 
-import app.daremote.pro.bindings.ProUnlock
+import app.zev.pro.bindings.ProUnlock
 import app.reseam.patch.before
 import app.reseam.patch.patch
 
@@ -10,7 +10,7 @@ val unlockPro = patch(DaremotePatchStrings.unlockPro) {
     execute {
         manifest.edit {
             val application = findByTag("application").firstOrNull() ?: error("manifest has no <application>")
-            application["android:name"] = "app.daremote.pro.DaremoteApplication"
+            application["android:name"] = "app.zev.pro.DaremoteApplication"
         }
         mainActivityOnCreate.before {
             ProUnlock.init(thisObject)

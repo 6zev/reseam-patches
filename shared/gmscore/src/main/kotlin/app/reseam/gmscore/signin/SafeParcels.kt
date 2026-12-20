@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: Apache-2.0
 
-package app.daremote.gmscore.signin
+package app.zev.gmscore.signin
 
 import android.os.Parcel
 import android.os.Parcelable

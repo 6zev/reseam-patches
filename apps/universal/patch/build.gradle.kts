@@ -1,1 +1,1 @@
-reseamStrings { objectName = "app.daremote.universal.patches.UniversalPatchStrings" }
+reseamStrings { objectName = "app.zev.universal.patches.UniversalPatchStrings" }

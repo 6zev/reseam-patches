@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import android.content.BroadcastReceiver
 import android.content.Context

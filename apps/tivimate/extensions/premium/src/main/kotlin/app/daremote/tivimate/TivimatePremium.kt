@@ -1,6 +1,6 @@
 @file:JvmName("TivimatePremium")
 
-package app.daremote.tivimate
+package app.zev.tivimate
 
 import android.app.Application
 import android.content.Context

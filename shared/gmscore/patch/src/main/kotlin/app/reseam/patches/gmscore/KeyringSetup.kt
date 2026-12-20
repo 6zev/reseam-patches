@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.patches.gmscore
+package app.zev.patches.gmscore
 
-import app.daremote.gmscore.signin.bindings.KeyringBlockedActivity
-import app.daremote.gmscore.signin.bindings.KeyringProvider
-import app.daremote.gmscore.signin.bindings.KeyringUpdateReceiver
-import app.daremote.gmscore.signin.bindings.SignInInstallReceiver
-import app.daremote.gmscore.signin.bindings.SignInSetup
-import app.daremote.gmscore.signin.bindings.SignInSetupActivity
+import app.zev.gmscore.signin.bindings.KeyringBlockedActivity
+import app.zev.gmscore.signin.bindings.KeyringProvider
+import app.zev.gmscore.signin.bindings.KeyringUpdateReceiver
+import app.zev.gmscore.signin.bindings.SignInInstallReceiver
+import app.zev.gmscore.signin.bindings.SignInSetup
+import app.zev.gmscore.signin.bindings.SignInSetupActivity
 import app.reseam.patch.PatchRuntime
 
 private const val KEYRING_PACKAGE = "app.reseam.keyring"

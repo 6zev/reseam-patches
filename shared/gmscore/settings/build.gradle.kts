@@ -1,4 +1,4 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-reseamStrings { objectName = "app.daremote.gmscore.settings.GmsCoreStrings" }
+reseamStrings { objectName = "app.zev.gmscore.settings.GmsCoreStrings" }

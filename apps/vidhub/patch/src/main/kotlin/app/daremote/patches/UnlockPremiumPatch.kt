@@ -1,6 +1,6 @@
-package app.daremote.patches
+package app.zev.patches
 
-import app.daremote.vidhub.bindings.VidhubPremium
+import app.zev.vidhub.bindings.VidhubPremium
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before

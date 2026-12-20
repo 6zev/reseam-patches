@@ -1,6 +1,6 @@
 @file:JvmName("VidhubPremium")
 
-package app.daremote.vidhub
+package app.zev.vidhub
 
 import android.app.Activity
 import android.app.Application

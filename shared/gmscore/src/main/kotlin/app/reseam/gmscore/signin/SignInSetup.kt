@@ -3,7 +3,7 @@
 
 @file:JvmName("SignInSetup")
 
-package app.daremote.gmscore.signin
+package app.zev.gmscore.signin
 
 import android.accounts.AccountManager
 import android.accounts.AccountManagerCallback
@@ -13,7 +13,7 @@ import android.app.Application
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import app.daremote.bundle.mainThreadHandler
+import app.zev.bundle.mainThreadHandler
 import app.reseam.runtime.Export
 
 /**

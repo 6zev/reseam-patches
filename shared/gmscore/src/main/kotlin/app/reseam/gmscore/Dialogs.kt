@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.view.WindowManager
-import app.daremote.bundle.isNightMode
+import app.zev.bundle.isNightMode
 
 internal fun Context.themedDialog(): AlertDialog.Builder =
     AlertDialog.Builder(

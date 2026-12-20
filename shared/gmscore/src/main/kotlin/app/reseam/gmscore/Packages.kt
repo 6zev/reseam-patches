@@ -3,7 +3,7 @@
 
 @file:JvmName("Packages")
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import app.reseam.runtime.Export
 

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.patches.bundle
+package app.zev.patches.bundle
 
-import app.daremote.bundle.settings.BundleStrings
+import app.zev.bundle.settings.BundleStrings
 import app.reseam.patch.settings.About
 import app.reseam.patch.settings.Link
 import app.reseam.patch.settings.Vector

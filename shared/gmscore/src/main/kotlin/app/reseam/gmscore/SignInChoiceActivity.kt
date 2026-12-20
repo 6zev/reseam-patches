@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.gmscore
+package app.zev.gmscore
 
 import android.app.Activity
 import android.app.Application
@@ -9,10 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Process
-import app.daremote.bundle.ReseamPatches
-import app.daremote.gmscore.settings.GmsCoreSettings
-import app.daremote.gmscore.settings.GmsCoreStrings
-import app.daremote.gmscore.signin.askToSignInAgain
+import app.zev.bundle.ReseamPatches
+import app.zev.gmscore.settings.GmsCoreSettings
+import app.zev.gmscore.settings.GmsCoreStrings
+import app.zev.gmscore.signin.askToSignInAgain
 import app.reseam.runtime.Export
 import java.lang.ref.WeakReference
 

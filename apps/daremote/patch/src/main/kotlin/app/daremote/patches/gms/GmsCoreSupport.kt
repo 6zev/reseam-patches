@@ -1,9 +1,9 @@
-package app.daremote.patches.gms
+package app.zev.patches.gms
 
-import app.daremote.patches.daremoteSettings
-import app.daremote.patches.mainActivityOnCreate
+import app.zev.patches.daremoteSettings
+import app.zev.patches.mainActivityOnCreate
 import app.reseam.patch.CompatiblePackage
-import app.daremote.patches.gmscore.gmsCoreSupportFor
+import app.zev.patches.gmscore.gmsCoreSupportFor
 
 val gmsCoreSupport = gmsCoreSupportFor(
     CompatiblePackage("com.deskangel.daremote"),

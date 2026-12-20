@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.patches.gmscore
+package app.zev.patches.gmscore
 
-import app.daremote.gmscore.bindings.GmsCoreMissingActivity
-import app.daremote.gmscore.bindings.GmsCoreSupport
-import app.daremote.gmscore.bindings.Packages
-import app.daremote.gmscore.bindings.PlayServicesProvider
-import app.daremote.gmscore.bindings.SignInChoiceActivity
-import app.daremote.gmscore.settings.GmsCoreSettings
-import app.daremote.gmscore.settings.GmsCoreStrings
+import app.zev.gmscore.bindings.GmsCoreMissingActivity
+import app.zev.gmscore.bindings.GmsCoreSupport
+import app.zev.gmscore.bindings.Packages
+import app.zev.gmscore.bindings.PlayServicesProvider
+import app.zev.gmscore.bindings.SignInChoiceActivity
+import app.zev.gmscore.settings.GmsCoreSettings
+import app.zev.gmscore.settings.GmsCoreStrings
 import app.reseam.patch.CodeScope
 import app.reseam.patch.CompatiblePackage
 import app.reseam.patch.MethodTarget

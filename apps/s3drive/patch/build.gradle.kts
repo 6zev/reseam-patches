@@ -1,1 +1,1 @@
-reseamStrings { objectName = "app.daremote.patches.S3DrivePatchStrings" }
+reseamStrings { objectName = "app.zev.patches.S3DrivePatchStrings" }

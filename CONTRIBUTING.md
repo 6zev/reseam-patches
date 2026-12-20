@@ -7,7 +7,7 @@ This is a Reseam patch bundle laid out like the [official bundle](https://github
 1. Create `apps/<app>/patch/` with a `build.gradle.kts` naming its string table:
 
    ```kotlin
-   reseamStrings { objectName = "app.daremote.<app>.<App>PatchStrings" }
+   reseamStrings { objectName = "app.zev.<app>.<App>PatchStrings" }
    ```
 
 2. Put patch declarations in `src/main/kotlin/...` as public top-level `val`s built with `patch(...)`. Name and description strings live in `src/main/strings/values/strings.xml`.
@@ -32,4 +32,4 @@ A `v*` tag triggers `.github/workflows/release.yml`, which builds the bundle and
 
 ## Namespace rule
 
-Modules copied from the official bundle must use this repo's namespace (`app.daremote.*`). Keeping `app.reseam.*` collides with the official bundle inside Reseam Manager (`BundleStrings` class conflict). External SDK names such as `app.reseam.runtime`, `app.reseam.keyring` and `app.reseam.manager` stay unchanged.
+Modules copied from the official bundle must use this repo's namespace (`app.zev.*`). Keeping `app.reseam.*` collides with the official bundle inside Reseam Manager (`BundleStrings` class conflict). External SDK names such as `app.reseam.runtime`, `app.reseam.keyring` and `app.reseam.manager` stay unchanged.

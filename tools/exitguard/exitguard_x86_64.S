@@ -1,6 +1,6 @@
 	.text
-	.global Java_app_daremote_vidhub_ExitGuardNative_nativeArm
-	.type Java_app_daremote_vidhub_ExitGuardNative_nativeArm, @function
+	.global Java_app_zev_vidhub_ExitGuardNative_nativeArm
+	.type Java_app_zev_vidhub_ExitGuardNative_nativeArm, @function
 
 sigsys_handler:
 	xorl	%edi, %edi
@@ -15,7 +15,7 @@ sigrestorer:
 	movl	$15, %eax
 	syscall
 
-Java_app_daremote_vidhub_ExitGuardNative_nativeArm:
+Java_app_zev_vidhub_ExitGuardNative_nativeArm:
 	subq	$64, %rsp
 
 	leaq	sigsys_handler(%rip), %rax

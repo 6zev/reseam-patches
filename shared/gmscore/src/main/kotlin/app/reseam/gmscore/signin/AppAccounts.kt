@@ -3,7 +3,7 @@
 
 @file:JvmName("AppAccounts")
 
-package app.daremote.gmscore.signin
+package app.zev.gmscore.signin
 
 import android.accounts.Account
 import android.accounts.AccountManager
@@ -12,8 +12,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import app.daremote.gmscore.originalPackageName
-import app.daremote.gmscore.usesGmsCore
+import app.zev.gmscore.originalPackageName
+import app.zev.gmscore.usesGmsCore
 import app.reseam.runtime.Export
 import kotlin.concurrent.thread
 

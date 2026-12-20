@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.daremote.bundle
+package app.zev.bundle
 
 inline fun <T, R> T.useReleasing(release: T.() -> Unit, action: (T) -> R): R =
     try {

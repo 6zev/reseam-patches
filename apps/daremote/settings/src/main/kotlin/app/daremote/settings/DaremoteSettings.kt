@@ -1,4 +1,4 @@
-package app.daremote.settings
+package app.zev.settings
 
 import app.reseam.patch.settings.SettingsGroup
 

@@ -1,4 +1,4 @@
-reseamStrings { objectName = "app.daremote.patches.DaremotePatchStrings" }
+reseamStrings { objectName = "app.zev.patches.DaremotePatchStrings" }
 
 dependencies {
     compileOnly(project(":shared:bundle:patch"))
