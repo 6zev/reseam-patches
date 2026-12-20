@@ -1,4 +1,4 @@
-package app.zev.patches
+package app.zev.tivimate.patches
 
 import app.zev.tivimate.bindings.TivimatePremium
 import app.reseam.patch.PatchLogger
@@ -14,7 +14,7 @@ private fun PatchLogger.optional(label: String, block: () -> Unit) {
     }
 }
 
-val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
+val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
     description(TivimatePatchStrings.unlockPremiumDescription)
     compatibleWith(TIVIMATE)
     execute {
@@ -45,8 +45,8 @@ val unlockPremium = patch(TivimatePatchStrings.unlockPremium) {
         // void guard in onCreate; redirect it to an injected no-op.
         log.optional("native guards") {
             val guards = nativeGuards
-            guards.forEach { bytecode.redirectCalls(it.ref, TivimatePremium.noopGuard) }
-            log.info("TiviMate redirected ${guards.size} native guards")
+            guards.forEach { it.alwaysReturn() }
+            log.info("TiviMate neutralised ${guards.size} native guards")
         }
 
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon

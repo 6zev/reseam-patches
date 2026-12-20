@@ -1,4 +1,4 @@
-package app.zev.patches
+package app.zev.tivimate.patches
 
 import app.reseam.patch.Type
 import app.reseam.patch.dex.AccessFlags
