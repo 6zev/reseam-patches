@@ -11,7 +11,7 @@ import app.reseam.patch.methods
 
 const val TIVIMATE = "ar.tvplayer.tv"
 
-private val applicationClass = klass("ar.tvplayer.tv.ProtectedTvPlayerApplication")
+val applicationClass = klass("ar.tvplayer.tv.ProtectedTvPlayerApplication")
 
 /**
  * 4.6.x and earlier keep the entitlement gate in a visible dex. Newer releases

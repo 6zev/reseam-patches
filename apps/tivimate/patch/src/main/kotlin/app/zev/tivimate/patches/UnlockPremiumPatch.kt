@@ -3,6 +3,7 @@ package app.zev.tivimate.patches
 import app.zev.tivimate.bindings.TivimatePremium
 import app.reseam.patch.PatchLogger
 import app.reseam.patch.after
+import app.reseam.patch.addMethod
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.patch
 
@@ -41,12 +42,23 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             log.info("TiviMate neutralised ${exits.size} hard exit helpers")
         }
 
-        // 5.3.x throws TerminateException straight out of JNI from a native
-        // void guard in onCreate; redirect it to an injected no-op.
+        // JNI_OnLoad registers c() as a native method; keep it native or
+        // loadLibrary fails, but intercept the calls made from visible code.
         log.optional("native guards") {
             val guards = nativeGuards
-            guards.forEach { it.alwaysReturn() }
-            log.info("TiviMate neutralised ${guards.size} native guards")
+            guards.forEach { bytecode.redirectCalls(it.ref, TivimatePremium.noopGuard) }
+            log.info("TiviMate redirected ${guards.size} native guards")
+        }
+
+        // DexProtector reads the signing certificate through the application's
+        // PackageManager. Override it so the original certificate is reported
+        // while the rest of the APK is patched and re-signed.
+        applicationClass.addMethod(
+            "getPackageManager",
+            "()Landroid/content/pm/PackageManager;",
+            app.reseam.patch.dex.AccessFlags.PUBLIC,
+        ) {
+            returnValue(call(TivimatePremium.patchedPackageManager, thisObject))
         }
 
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon

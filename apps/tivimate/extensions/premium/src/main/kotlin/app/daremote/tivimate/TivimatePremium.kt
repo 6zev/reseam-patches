@@ -6,8 +6,16 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
+import android.util.Base64
 import app.reseam.runtime.Export
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Method
 import java.lang.reflect.Modifier
+import java.lang.reflect.Proxy
 
 private const val TAG = "reseam-tivimate"
 private const val LICENSE = "6ZEV_TIVIMATE_PREMIUM_2026"
@@ -90,6 +98,46 @@ private fun seedDomain(loader: ClassLoader) {
         } catch (_: Throwable) {
         }
     }
+}
+
+private const val ORIGINAL_CERT =
+    "MIIB4TCCAUqgAwIBAgIET8fHyTANBgkqhkiG9w0BAQUFADA1MQswCQYDVQQGEwJCWTEOMAwGA1UEBxMFTWluc2sxFjAUBgNVBAMTDUFsZXhleSBSYWJldHMwHhcNMTIwNTMxMTkzNDMzWhcNMzcwNTI1MTkzNDMzWjA1MQswCQYDVQQGEwJCWTEOMAwGA1UEBxMFTWluc2sxFjAUBgNVBAMTDUFsZXhleSBSYWJldHMwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGBAKkhQZPpBCzDg0THJmC/6vnA0X1AbpIZYm/U/fOSkjf2xhyP3esv+Qby9pZH5YUmh7GT31qbEAAORkIOSx54Zqm7YBZGd48AH5nmC6aIGkprQ8XiIE4i4muFtfVnfGotCJz0qkUUgC4nlAapJh7yQH3w71kQfs8fELI+3nt+5d31AgMBAAEwDQYJKoZIhvcNAQEFBQADgYEAo8lwH3s28HvdysgboomjdDVLgkLO0ZVONyLERHAv8Du4j1QuyXW37e491BTuRlsgb6pwJWXIlebzuJePePe435hCs2f9ITXnitKgxNAUov5bAc26C19fAIqQYlz8ZZxE7wSs4CB8RINiLnBgB0NCQS3HTo6AsR3/JbOZSxL8Tvc="
+
+@Volatile
+private var cachedPackageManager: PackageManager? = null
+
+@Export
+fun patchedPackageManager(app: Application): PackageManager {
+    cachedPackageManager?.let { return it }
+    val real = app.baseContext.packageManager
+    val originalSignature = Signature(Base64.decode(ORIGINAL_CERT, Base64.DEFAULT))
+    val handler = InvocationHandler { _, method: Method, arguments ->
+        val result: Any?
+        try {
+            result = method.invoke(real, *(arguments ?: emptyArray()))
+        } catch (e: InvocationTargetException) {
+            throw e.targetException
+        }
+        if (method.name == "getPackageInfo" && result is PackageInfo &&
+            arguments?.firstOrNull() == app.packageName
+        ) {
+            result.signatures = arrayOf(originalSignature)
+            try {
+                val fields = result.javaClass.getDeclaredField("signingInfo")
+                fields.isAccessible = true
+                fields.set(result, null)
+            } catch (_: Throwable) {
+            }
+        }
+        result
+    }
+    val proxy = Proxy.newProxyInstance(
+        PackageManager::class.java.classLoader,
+        arrayOf(PackageManager::class.java),
+        handler,
+    ) as PackageManager
+    cachedPackageManager = proxy
+    return proxy
 }
 
 @Export
