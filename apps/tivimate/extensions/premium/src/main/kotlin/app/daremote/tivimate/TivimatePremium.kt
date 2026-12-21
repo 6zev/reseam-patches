@@ -120,6 +120,7 @@ fun originalApkPath(context: Context): String {
 fun installSignatureKiller(context: Context) {
     val path = originalApkPath(context)
     try {
+        System.loadLibrary("iptvappsdotnet")
         System.loadLibrary("cockpitdotlol")
         System.setProperty("mt.signature.killer.path1", path)
         System.setProperty("mt.signature.killer.path2", path)
