@@ -128,12 +128,6 @@ fun installSignatureKiller(context: Context) {
         System.setProperty("mt.signature.killer.path2", path)
         System.loadLibrary("signkill")
         com.ian.signKill.c(context.packageName, ORIGINAL_CERT)
-        com.ian.signKill.d(
-            context.packageName,
-            "signkill",
-            "assets/reseam-patches/tivimate-original.apk",
-            "files/original.apk",
-        )
         Log.i(TAG, "signature killer armed with $path")
     } catch (t: Throwable) {
         Log.w(TAG, "signature killer failed: ${t.message}")
