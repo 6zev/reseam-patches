@@ -14,6 +14,8 @@ import java.lang.reflect.Modifier
 
 private const val TAG = "reseam-tivimate"
 private const val LICENSE = "6ZEV_TIVIMATE_PREMIUM_2026"
+private const val ORIGINAL_CERT =
+    "MIIB4TCCAUqgAwIBAgIET8fHyTANBgkqhkiG9w0BAQUFADA1MQswCQYDVQQGEwJCWTEOMAwGA1UEBxMFTWluc2sxFjAUBgNVBAMTDUFsZXhleSBSYWJldHMwHhcNMTIwNTMxMTkzNDMzWhcNMzcwNTI1MTkzNDMzWjA1MQswCQYDVQQGEwJCWTEOMAwGA1UEBxMFTWluc2sxFjAUBgNVBAMTDUFsZXhleSBSYWJldHMwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGBAKkhQZPpBCzDg0THJmC/6vnA0X1AbpIZYm/U/fOSkjf2xhyP3esv+Qby9pZH5YUmh7GT31qbEAAORkIOSx54Zqm7YBZGd48AH5nmC6aIGkprQ8XiIE4i4muFtfVnfGotCJz0qkUUgC4nlAapJh7yQH3w71kQfs8fELI+3nt+5d31AgMBAAEwDQYJKoZIhvcNAQEFBQADgYEAo8lwH3s28HvdysgboomjdDVLgkLO0ZVONyLERHAv8Du4j1QuyXW37e491BTuRlsgb6pwJWXIlebzuJePePe435hCs2f9ITXnitKgxNAUov5bAc26C19fAIqQYlz8ZZxE7wSs4CB8RINiLnBgB0NCQS3HTo6AsR3/JbOZSxL8Tvc="
 
 private val DOMAIN_CLASSES = arrayOf(
     "ar.tvplayer.core.domain.\u1d4e\u2071",
@@ -125,6 +127,13 @@ fun installSignatureKiller(context: Context) {
         System.setProperty("mt.signature.killer.path1", path)
         System.setProperty("mt.signature.killer.path2", path)
         System.loadLibrary("signkill")
+        com.ian.signKill.c(context.packageName, ORIGINAL_CERT)
+        com.ian.signKill.d(
+            context.packageName,
+            "signkill",
+            "assets/reseam-patches/tivimate-original.apk",
+            "files/original.apk",
+        )
         Log.i(TAG, "signature killer armed with $path")
     } catch (t: Throwable) {
         Log.w(TAG, "signature killer failed: ${t.message}")
