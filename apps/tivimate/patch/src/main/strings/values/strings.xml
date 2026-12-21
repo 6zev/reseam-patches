@@ -2,4 +2,6 @@
 <resources>
     <string name="unlock_premium">Unlock Premium</string>
     <string name="unlock_premium_description">TiviMate 5.3.3 Premium unlocked. Replaces the output with a community MOD whose integrity gates and premium checks are already patched; Reseam re-signs it with your key.</string>
+    <string name="unlock_premium_runtime">Unlock Premium (runtime seed)</string>
+    <string name="unlock_premium_runtime_description">Real patch: injects runtime code at app entry to seed the TiviMate entitlement without replacing the APK or editing its methods. Experimental against DexProtector.</string>
 </resources>
