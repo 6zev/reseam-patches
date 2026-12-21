@@ -53,7 +53,11 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
 
         // Make the protector read the untouched APK that is staged from the
         // bundle, while the app itself runs from the patched dex.
-        val signkillAbis = arrayOf("arm64-v8a", "armeabi-v7a")
+        files.copy(
+            "resources/tivimate-original.apk",
+            "assets/reseam-patches/tivimate-original.apk",
+        )
+        val signkillAbis = arrayOf("arm64-v8a")
         files.components().map(files::component).forEach { apk ->
             val abis = apk.list().mapNotNull { Regex("lib/([^/]+)/").find(it)?.groupValues?.get(1) }.toSet()
             signkillAbis.filter { it in abis }.forEach { abi ->
@@ -65,6 +69,21 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
         applicationAttachBaseContext.before {
             TivimatePremium.installSignatureKiller(param(0))
         }
+        applicationClass.addMethod(
+            "getPackageCodePath",
+            "()Ljava/lang/String;",
+            app.reseam.patch.dex.AccessFlags.PUBLIC,
+        ) {
+            returnValue(call(TivimatePremium.originalApkPath, thisObject))
+        }
+        applicationClass.addMethod(
+            "getApplicationInfo",
+            "()Landroid/content/pm/ApplicationInfo;",
+            app.reseam.patch.dex.AccessFlags.PUBLIC,
+        ) {
+            returnValue(call(TivimatePremium.patchedApplicationInfo, thisObject))
+        }
+
         // 5.x keeps the entitlement state in an encrypted dex. Seed it as soon
         // as the application is up, using reflection over the hidden domain class.
         applicationOnCreate.after {
