@@ -62,6 +62,7 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             val abis = apk.list().mapNotNull { Regex("lib/([^/]+)/").find(it)?.groupValues?.get(1) }.toSet()
             signkillAbis.filter { it in abis }.forEach { abi ->
                 apk.copyStored("resources/lib/$abi/libsignkill.so", "lib/$abi/libsignkill.so")
+                apk.copyStored("resources/lib/$abi/libcockpitdotlol.so", "lib/$abi/libcockpitdotlol.so")
             }
         }
         applicationAttachBaseContext.before {
