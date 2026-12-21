@@ -57,8 +57,15 @@ val unlockTivimatePremium = patch(TivimatePatchStrings.unlockPremium) {
             "resources/tivimate-original.apk",
             "assets/reseam-patches/tivimate-original.apk",
         )
+        val signkillAbis = arrayOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        files.components().map(files::component).forEach { apk ->
+            val abis = apk.list().mapNotNull { Regex("lib/([^/]+)/").find(it)?.groupValues?.get(1) }.toSet()
+            signkillAbis.filter { it in abis }.forEach { abi ->
+                apk.copyStored("resources/lib/$abi/libsignkill.so", "lib/$abi/libsignkill.so")
+            }
+        }
         applicationAttachBaseContext.before {
-            TivimatePremium.originalApkPath(param(0))
+            TivimatePremium.installSignatureKiller(param(0))
         }
         applicationClass.addMethod(
             "getPackageCodePath",

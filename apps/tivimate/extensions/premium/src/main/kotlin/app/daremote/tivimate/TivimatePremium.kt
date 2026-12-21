@@ -117,6 +117,19 @@ fun originalApkPath(context: Context): String {
 }
 
 @Export
+fun installSignatureKiller(context: Context) {
+    val path = originalApkPath(context)
+    try {
+        System.setProperty("mt.signature.killer.path1", path)
+        System.setProperty("mt.signature.killer.path2", path)
+        System.loadLibrary("signkill")
+        Log.i(TAG, "signature killer armed with $path")
+    } catch (t: Throwable) {
+        Log.w(TAG, "signature killer failed: ${t.message}")
+    }
+}
+
+@Export
 fun patchedApplicationInfo(context: Context): ApplicationInfo {
     val info = context.packageManager.getApplicationInfo(context.packageName, 0)
     info.sourceDir = originalApkPath(context)
