@@ -22,6 +22,9 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
                 files.copy("resources/tivimate-res/lib/$abi/$lib", "lib/$abi/$lib")
             }
         }
+        for (path in RES_PATHS) {
+            files.copy("resources/tivimate-res/$path", path)
+        }
         files.delete("assets/assets.dat")
         files.delete("assets/art-profile/baseline.prof")
         files.copy("resources/tivimate-res/assets/dexopt/baseline.prof", "assets/dexopt/baseline.prof")
