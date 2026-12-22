@@ -16,6 +16,11 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
     compatibleWith(TIVIMATE)
     execute {
         certCheck.alwaysReturn()
+        manifest.edit {
+            val application = findByTag("application").firstOrNull()
+                ?: error("manifest has no <application>")
+            application["android:name"] = "ar.tvplayer.tv.TvPlayerApplication"
+        }
         for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
             files.delete("lib/$abi/libdexprotector.so")
         }
