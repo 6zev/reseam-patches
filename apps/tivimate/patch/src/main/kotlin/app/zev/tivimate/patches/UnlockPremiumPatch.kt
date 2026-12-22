@@ -1,8 +1,6 @@
 package app.zev.tivimate.patches
 
-import app.reseam.patch.appEntry
 import app.reseam.patch.patch
-import app.zev.tivimate.bindings.TivimateRuntime
 
 val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
     description(TivimatePatchStrings.unlockPremiumRuntimeDescription)
@@ -26,12 +24,16 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
         for (path in RES_PATHS) {
             files.copy("resources/tivimate-res/$path", path)
         }
+        files.delete("assets/assets.dat")
+        files.copy(
+            "resources/tivimate-res/assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
+            "assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
+        )
         files.write("META-INF/original.apk", files.sourceStream())
         manifest.edit {
             val application = findByTag("application").firstOrNull()
                 ?: error("manifest has no <application>")
             application["android:name"] = "ar.tvplayer.tv.TvPlayerApplication"
         }
-        appEntry { TivimateRuntime.init(application) }
     }
 }
