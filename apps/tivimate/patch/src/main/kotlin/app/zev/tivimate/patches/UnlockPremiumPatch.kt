@@ -25,6 +25,12 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             files.copy("resources/tivimate-res/$path", path)
         }
         files.delete("assets/assets.dat")
+        files.delete("assets/art-profile/baseline.prof")
+        files.copy("resources/tivimate-res/assets/dexopt/baseline.prof", "assets/dexopt/baseline.prof")
+        files.copy("resources/tivimate-res/assets/dexopt/baseline.profm", "assets/dexopt/baseline.profm")
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+            files.copy("resources/tivimate-res/lib/$abi/libavutil.so", "lib/$abi/libavutil.so")
+        }
         files.copy(
             "resources/tivimate-res/assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
             "assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
