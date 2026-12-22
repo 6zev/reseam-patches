@@ -26,6 +26,7 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
         for (path in RES_PATHS) {
             files.copy("resources/tivimate-res/$path", path)
         }
+        files.write("META-INF/original.apk", files.sourceStream())
         manifest.edit {
             val application = findByTag("application").firstOrNull()
                 ?: error("manifest has no <application>")
