@@ -31,7 +31,6 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
                 files.copy("resources/tivimate-res/lib/$abi/$lib", "lib/$abi/$lib")
             }
         }
-        files.copy("resources/tivimate-res/resources.arsc", "resources.arsc")
         for (path in RES_PATHS) {
             files.copy("resources/tivimate-res/$path", path)
         }
