@@ -13,6 +13,7 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             val name = if (index == 1) "classes.dex" else "classes$index.dex"
             files.copy("resources/tivimate-mod-dex/$name", name)
         }
+        files.copy("resources/tivimate-decrypted/classes22.dex", "classes22.dex")
         for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
             files.delete("lib/$abi/libdexprotector.so")
         }
@@ -20,9 +21,6 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             for (lib in listOf("libsignkill.so", "libcockpitdotlol.so", "libiptvappsdotnet.so")) {
                 files.copy("resources/tivimate-res/lib/$abi/$lib", "lib/$abi/$lib")
             }
-        }
-        for (path in RES_PATHS) {
-            files.copy("resources/tivimate-res/$path", path)
         }
         files.delete("assets/assets.dat")
         files.delete("assets/art-profile/baseline.prof")
