@@ -40,6 +40,7 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             val application = findByTag("application").firstOrNull()
                 ?: error("manifest has no <application>")
             application["android:name"] = "ar.tvplayer.tv.TvPlayerApplication"
+            application["android:extractNativeLibs"] = "true"
         }
     }
 }
