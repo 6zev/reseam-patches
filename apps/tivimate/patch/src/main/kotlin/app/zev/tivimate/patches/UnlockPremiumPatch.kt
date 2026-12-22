@@ -16,6 +16,24 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
     compatibleWith(TIVIMATE)
     execute {
         certCheck.alwaysReturn()
-        files.copy("resources/tivimate-decrypted/classes.dex", "classes10.dex")
+        for (name in listOf("classes.dex", "classes2.dex", "classes3.dex")) {
+            files.delete(name)
+        }
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+            files.delete("lib/$abi/libdexprotector.so")
+        }
+        for (index in 1..5) {
+            val name = if (index == 1) "classes.dex" else "classes$index.dex"
+            files.copy("resources/tivimate-decrypted/$name", name)
+        }
+        for (abi in listOf("arm64-v8a", "armeabi-v7a")) {
+            for (lib in listOf("libsignkill.so", "libcockpitdotlol.so", "libiptvappsdotnet.so")) {
+                files.copy("resources/tivimate-res/lib/$abi/$lib", "lib/$abi/$lib")
+            }
+        }
+        files.copy("resources/tivimate-res/resources.arsc", "resources.arsc")
+        for (path in RES_PATHS) {
+            files.copy("resources/tivimate-res/$path", path)
+        }
     }
 }
