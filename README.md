@@ -20,6 +20,7 @@ Currently:
 - `apps/vidhub` — Unlock Premium for VidHub (`com.oumi.utility.media.hub`), including a native exit trap for the NetEase NIS shell.
 - `apps/s3drive` — Unlock Ultimate / Business for S3Drive (`com.s3.drive.file.explorer.storage.cloud.manager`) by patching the Dart AOT entitlement gates in `libapp.so`.
 - `apps/tivimate` — Unlock Premium for TiviMate (`ar.tvplayer.tv`): forces the central entitlement gate and neutralises the three signature/anti-tamper checks that reject a re-signed APK.
+- `apps/tvqa` — Unlock Pro for tvQuickActions Pro (`dev.vodik7.tvquickactions`, `dev.vodik7.tvquickactions.direct`): forces the Play LVL policy and the direct `auth.tvqa.app` JWT/device-binding gates, and structurally disarms the obfuscated `libd.so`/`liba.so` anti-tamper.
 - `apps/universal` — Enable debugging (off by default).
 - `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.zev.*` namespace so they do not collide with the official bundle inside Reseam Manager.
 
