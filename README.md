@@ -21,6 +21,7 @@ Currently:
 - `apps/s3drive` — Unlock Ultimate / Business for S3Drive (`com.s3.drive.file.explorer.storage.cloud.manager`) by patching the Dart AOT entitlement gates in `libapp.so`.
 - `apps/tivimate` — Unlock Premium for TiviMate (`ar.tvplayer.tv`): forces the central entitlement gate and neutralises the three signature/anti-tamper checks that reject a re-signed APK.
 - `apps/tvqa` — Unlock Pro for tvQuickActions Pro (`dev.vodik7.tvquickactions`, `dev.vodik7.tvquickactions.direct`): forces the Play LVL policy and the direct `auth.tvqa.app` JWT/device-binding gates, and structurally disarms the obfuscated `libd.so`/`liba.so` anti-tamper.
+- `apps/atvtools` — Unlock Premium for atvTools (`dev.vodik7.atvtools`, 2.0.0 build 66): seeds the Play purchase flow, closes the Premium screen, spoofs the Firebase `X-Android-Cert` header with the stock certificate SHA-1, and neutralises the `liba.so` anti-tamper constructors and termination PLT stubs across all ABIs.
 - `apps/universal` — Enable debugging (off by default).
 - `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.zev.*` namespace so they do not collide with the official bundle inside Reseam Manager.
 
