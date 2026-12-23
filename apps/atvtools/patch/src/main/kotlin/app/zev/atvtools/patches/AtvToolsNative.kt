@@ -36,7 +36,9 @@ private const val ARM64_RET = 0xd65f03c0L
 private const val ARM64_BL = 0x94000000L
 private const val ARM64_BL_MASK = 0xfc000000L
 private const val ARM64_CTOR_PROLOGUE = 0xa9ba7bfdL
-private const val ARM64_INTEGRITY_CTOR = 0x800e2cL
+private val ARM64_ANTI_TAMPER_CTORS = listOf(
+    0x800e2cL, 0x85ff78L, 0x878190L, 0x87a14cL, 0x87c35cL,
+)
 
 fun PatchRuntime.disarmNativeChecks() {
     var patched = 0
@@ -223,13 +225,18 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return count
     }
 
-    fun neutraliseIntegrityCtor(): Boolean {
-        if (machine != EM_AARCH64) return false
-        if (ARM64_INTEGRITY_CTOR !in initArrayTargets()) return false
-        val o = offsetOf(ARM64_INTEGRITY_CTOR)
-        if (u(d, o, 4) != ARM64_CTOR_PROLOGUE) return false
-        w(d, o, 4, ARM64_RET)
-        return true
+    fun neutraliseAntiTamperConstructors(): Int {
+        if (machine != EM_AARCH64) return 0
+        val targets = initArrayTargets()
+        var count = 0
+        for (va in ARM64_ANTI_TAMPER_CTORS) {
+            if (va !in targets) continue
+            val o = offsetOf(va)
+            if (u(d, o, 4) != ARM64_CTOR_PROLOGUE) continue
+            w(d, o, 4, ARM64_RET)
+            count++
+        }
+        return count
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -294,8 +301,7 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
-    if (elf.neutraliseIntegrityCtor()) notes += "integrity ctor 0x800e2c -> ret"
-    val traps = elf.neutraliseExitTraps()
-    if (traps > 0) notes += "$traps exit/_exit recursion traps -> ret"
+    val ctors = elf.neutraliseAntiTamperConstructors()
+    if (ctors > 0) notes += "$ctors anti-tamper ctors -> ret"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
