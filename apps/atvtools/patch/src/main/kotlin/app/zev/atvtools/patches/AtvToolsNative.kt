@@ -30,20 +30,11 @@ private const val R_X86_64_RELATIVE = 8L
 private val LIBRARY = "liba.so"
 private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
-private const val ARM64_SIG_MAGIC_LOAD = 0x3dc03101L
-private const val ARM64_SIG_MAGIC_LOAD_REPLACEMENT = 0x3dc00120L
-private const val ARM64_SIG_MAGIC_ADRP = 0xd0ffe088L
-private const val ARM64_SIG_MAGIC_DATA_LOAD = 0x3dc00120L
-private const val ARM64_SIG_MAGIC_VADDR = 0x86c49cL
-private const val ARM64_SIG_BLOCK42 = "APK Sig Block 42"
-
-private val TERMINATION_SYMBOLS = listOf(
-    "exit",
-    "_exit",
-    "abort",
-    "android_set_abort_message",
-    "kill",
-)
+private const val ARM64_PUSH_LR = 0xf81f0ffeL
+private const val ARM64_POP_LR = 0xf84107feL
+private const val ARM64_RET = 0xd65f03c0L
+private const val ARM64_BL = 0x94000000L
+private const val ARM64_BL_MASK = 0xfc000000L
 
 fun PatchRuntime.disarmNativeChecks() {
     var patched = 0
@@ -196,18 +187,38 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return out
     }
 
-    fun forceSignatureBlockMatch(): Boolean {
-        if (machine != EM_AARCH64) return false
-        val o = offsetOf(ARM64_SIG_MAGIC_VADDR)
-        if (u(d, o - 4, 4) != ARM64_SIG_MAGIC_ADRP ||
-            u(d, o, 4) != ARM64_SIG_MAGIC_LOAD ||
-            u(d, o + 4, 4) != ARM64_SIG_MAGIC_ADRP ||
-            u(d, o + 8, 4) != ARM64_SIG_MAGIC_DATA_LOAD
-        ) return false
-        val magic = offsetOf(0x47e0c0L)
-        if (d.copyOfRange(magic, magic + 16).toString(Charsets.US_ASCII) != ARM64_SIG_BLOCK42) return false
-        w(d, o, 4, ARM64_SIG_MAGIC_LOAD_REPLACEMENT)
-        return true
+    private fun isBlTo(p: Int, va: Long, target: Long): Boolean {
+        val ins = u(d, p, 4)
+        if ((ins and ARM64_BL_MASK) != ARM64_BL) return false
+        val disp = (target - va) shr 2
+        return ins == (ARM64_BL or (disp and 0x03FFFFFFL))
+    }
+
+    fun neutraliseExitTraps(): Int {
+        if (machine != EM_AARCH64) return 0
+        val targets = listOf("exit", "_exit")
+            .flatMap { gotSlotsFor(it) }
+            .mapNotNull { pltStubForGot(it) }
+        if (targets.isEmpty()) return 0
+        var count = 0
+        for (s in executable()) {
+            var p = s.offset.toInt()
+            val end = p + s.size.toInt() - 24
+            while (p <= end) {
+                val va = s.vaddr + (p - s.offset)
+                if (u(d, p, 4) == ARM64_PUSH_LR &&
+                    u(d, p + 8, 4) == ARM64_PUSH_LR &&
+                    u(d, p + 12, 4) == (ARM64_BL or 0x03FFFFFDL) &&
+                    u(d, p + 16, 4) == ARM64_POP_LR &&
+                    targets.any { isBlTo(p + 4, va + 4, it) }
+                ) {
+                    w(d, p, 4, ARM64_RET)
+                    count++
+                }
+                p += 4
+            }
+        }
+        return count
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -267,36 +278,12 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return null
     }
 
-    fun noopStub(stub: Long) {
-        val o = offsetOf(stub)
-        when (machine) {
-            EM_ARM -> {
-                w(d, o, 4, 0xE3A00000L)
-                w(d, o + 4, 4, 0xE12FFF1EL)
-                w(d, o + 8, 4, 0xE1A00000L)
-            }
-            EM_AARCH64 -> {
-                w(d, o, 4, 0xD65F03C0L)
-                w(d, o + 4, 4, 0xD65F03C0L)
-            }
-            else -> {
-                d[o] = 0xC3.toByte()
-                for (k in 1 until 16) d[o + k] = 0x90.toByte()
-            }
-        }
-    }
 }
 
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
-    if (elf.forceSignatureBlockMatch()) notes += "APK Sig Block 42 predicate -> always match"
-    for (sym in TERMINATION_SYMBOLS) {
-        for (got in elf.gotSlotsFor(sym)) {
-            val stub = elf.pltStubForGot(got) ?: continue
-            elf.noopStub(stub)
-            notes += "$sym@0x${stub.toString(16)} noop"
-        }
-    }
+    val traps = elf.neutraliseExitTraps()
+    if (traps > 0) notes += "$traps exit/_exit recursion traps -> ret"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
