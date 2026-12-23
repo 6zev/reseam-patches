@@ -35,9 +35,10 @@ private const val ARM64_POP_LR = 0xf84107feL
 private const val ARM64_RET = 0xd65f03c0L
 private const val ARM64_BL = 0x94000000L
 private const val ARM64_BL_MASK = 0xfc000000L
-private const val ARM64_CTOR_PROLOGUE = 0xa9ba7bfdL
-private val ARM64_ANTI_TAMPER_CTORS = listOf(
-    0x800e2cL, 0x85ff78L, 0x878190L, 0x87a14cL, 0x87c35cL,
+private const val ARM64_NOP = 0xd503201fL
+private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
+    0x801244L to 0xa18f10L,
+    0x801984L to 0x80ad94L,
 )
 
 fun PatchRuntime.disarmNativeChecks() {
@@ -225,16 +226,18 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return count
     }
 
-    fun neutraliseAntiTamperConstructors(): Int {
+    fun neutraliseTamperDispatch(): Int {
         if (machine != EM_AARCH64) return 0
-        val targets = initArrayTargets()
+        if (0x800e2cL !in initArrayTargets()) return 0
         var count = 0
-        for (va in ARM64_ANTI_TAMPER_CTORS) {
-            if (va !in targets) continue
+        for ((va, target) in ARM64_TAMPER_DISPATCH_CALLS) {
             val o = offsetOf(va)
-            if (u(d, o, 4) != ARM64_CTOR_PROLOGUE) continue
-            w(d, o, 4, ARM64_RET)
+            if (!isBlTo(o, va, target)) continue
+            w(d, o, 4, ARM64_NOP)
             count++
+        }
+        check(count == ARM64_TAMPER_DISPATCH_CALLS.size) {
+            "$name: expected ${ARM64_TAMPER_DISPATCH_CALLS.size} tamper dispatch calls, found $count"
         }
         return count
     }
@@ -301,7 +304,7 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
-    val ctors = elf.neutraliseAntiTamperConstructors()
-    if (ctors > 0) notes += "$ctors anti-tamper ctors -> ret"
+    val tamper = elf.neutraliseTamperDispatch()
+    if (tamper > 0) notes += "$tamper tamper dispatch calls -> nop"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
