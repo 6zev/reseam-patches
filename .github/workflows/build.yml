@@ -24,7 +24,7 @@ jobs:
 
       - name: Install Reseam CLI
         run: |
-          curl -fsSL -o reseam https://cdn.reseam.app/engine/v1.6.0/reseam-linux-x64
+          curl -fsSL -o reseam https://cdn.reseam.app/engine/v1.6.1/reseam-linux-x64
           chmod +x reseam
           echo "$GITHUB_WORKSPACE" >> "$GITHUB_PATH"
 

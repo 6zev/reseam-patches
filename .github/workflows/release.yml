@@ -32,8 +32,7 @@ jobs:
       - name: Install Reseam CLI and signing key
         run: |
           mkdir -p engine
-          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+          curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v1.6.1/reseam-linux-x64"
           chmod +x engine/reseam
           echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
 

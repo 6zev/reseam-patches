@@ -3,10 +3,9 @@ export RESEAM_BIN := justfile_directory() / "build/engine/reseam"
 export RESEAM_BUNDLE_KEY := justfile_directory() / "build/bundle-signing.key"
 
 gradle := "./gradlew --no-daemon"
-engine := `sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts`
 
 cli:
-    test -x "$RESEAM_BIN" || curl -fsSL --create-dirs -o "$RESEAM_BIN" https://cdn.reseam.app/engine/v{{ engine }}/reseam-linux-x64
+    test -x "$RESEAM_BIN" || curl -fsSL --create-dirs -o "$RESEAM_BIN" https://cdn.reseam.app/engine/v1.6.1/reseam-linux-x64
     chmod +x "$RESEAM_BIN"
 
 check: cli
