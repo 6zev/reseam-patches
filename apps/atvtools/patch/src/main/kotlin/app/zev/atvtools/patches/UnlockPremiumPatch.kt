@@ -1,6 +1,7 @@
 package app.zev.atvtools.patches
 
 import app.reseam.patch.Type
+import app.reseam.patch.alwaysReturnNull
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.invoke
@@ -19,6 +20,7 @@ val unlockPremium = patch(AtvToolsPatchStrings.unlockPremium) {
         seedPurchase()
         closePremiumScreen()
         spoofCertificateHeader()
+        suppressErrorToasts()
         disarmNativeChecks()
     }
 }
@@ -70,4 +72,15 @@ private fun spoofCertificateHeader() {
     certHeader.before {
         capture("cert").assign(string("0C60FB639390B7F5CFABE85F9873CE943DB7948D"))
     }
+}
+
+private fun suppressErrorToasts() {
+    method {
+        inClass(klass("LJ8/U;"))
+        name("invokeSuspend")
+    }.alwaysReturnNull()
+    method {
+        inClass(klass("LJ8/c;"))
+        name("invokeSuspend")
+    }.alwaysReturnNull()
 }

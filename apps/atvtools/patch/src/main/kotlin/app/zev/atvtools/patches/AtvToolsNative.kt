@@ -30,15 +30,12 @@ private const val R_X86_64_RELATIVE = 8L
 private val LIBRARY = "liba.so"
 private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
-private val ARM64_ANTI_TAMPER_CTORS = listOf(
-    0x800e2cL,
-    0x85ff78L,
-    0x878190L,
-    0x87a14cL,
-    0x87c35cL,
-)
-private const val ARM64_PROLOGUE = 0xa9ba7bfdL
-private const val ARM64_RET = 0xd65f03c0L
+private const val ARM64_SIG_MAGIC_LOAD = 0x3dc03101L
+private const val ARM64_SIG_MAGIC_LOAD_REPLACEMENT = 0x3dc00120L
+private const val ARM64_SIG_MAGIC_ADRP = 0xd0ffe088L
+private const val ARM64_SIG_MAGIC_DATA_LOAD = 0x3dc00120L
+private const val ARM64_SIG_MAGIC_VADDR = 0x86c49cL
+private const val ARM64_SIG_BLOCK42 = "APK Sig Block 42"
 
 private val TERMINATION_SYMBOLS = listOf(
     "exit",
@@ -199,18 +196,18 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return out
     }
 
-    fun neutraliseAntiTamperConstructors(): Int {
-        if (machine != EM_AARCH64) return 0
-        val targets = initArrayTargets().toSet()
-        if (!ARM64_ANTI_TAMPER_CTORS.all { it in targets }) return 0
-        var count = 0
-        for (vaddr in ARM64_ANTI_TAMPER_CTORS) {
-            val o = offsetOf(vaddr)
-            check(u(d, o, 4) == ARM64_PROLOGUE) { "$name: unexpected prologue at 0x${vaddr.toString(16)}" }
-            w(d, o, 4, ARM64_RET)
-            count++
-        }
-        return count
+    fun forceSignatureBlockMatch(): Boolean {
+        if (machine != EM_AARCH64) return false
+        val o = offsetOf(ARM64_SIG_MAGIC_VADDR)
+        if (u(d, o - 4, 4) != ARM64_SIG_MAGIC_ADRP ||
+            u(d, o, 4) != ARM64_SIG_MAGIC_LOAD ||
+            u(d, o + 4, 4) != ARM64_SIG_MAGIC_ADRP ||
+            u(d, o + 8, 4) != ARM64_SIG_MAGIC_DATA_LOAD
+        ) return false
+        val magic = offsetOf(0x47e0c0L)
+        if (d.copyOfRange(magic, magic + 16).toString(Charsets.US_ASCII) != ARM64_SIG_BLOCK42) return false
+        w(d, o, 4, ARM64_SIG_MAGIC_LOAD_REPLACEMENT)
+        return true
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -293,8 +290,7 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
-    val ctors = elf.neutraliseAntiTamperConstructors()
-    if (ctors > 0) notes += "$ctors anti-tamper ctors -> ret"
+    if (elf.forceSignatureBlockMatch()) notes += "APK Sig Block 42 predicate -> always match"
     for (sym in TERMINATION_SYMBOLS) {
         for (got in elf.gotSlotsFor(sym)) {
             val stub = elf.pltStubForGot(got) ?: continue
