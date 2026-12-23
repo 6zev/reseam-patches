@@ -36,6 +36,8 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             "resources/tivimate-res/assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
             "assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
         )
+        files.write("META-INF/AR_KEY.RSX", files.stream("META-INF/AR_KEY.RSA")!!)
+        files.delete("META-INF/AR_KEY.RSA")
         files.write("META-INF/original.apk", files.sourceStream())
         manifest.edit {
             val application = findByTag("application").firstOrNull()
