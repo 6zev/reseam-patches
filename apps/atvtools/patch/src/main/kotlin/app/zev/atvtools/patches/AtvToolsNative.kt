@@ -41,6 +41,14 @@ private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
     0x801984L to 0x80ad94L,
 )
 
+private val ARM64_VM_NULL_STORES = listOf(
+    0x86ed70L to 0xb900014bL,
+    0x86eda8L to 0xb900014cL,
+    0x885010L to 0xb900011fL,
+    0x887f30L to 0xb900011fL,
+    0xa0e274L to 0xb900011fL,
+)
+
 fun PatchRuntime.disarmNativeChecks() {
     var patched = 0
     for (component in files.components()) {
@@ -242,6 +250,21 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return count
     }
 
+    fun neutraliseNullStores(): Int {
+        if (machine != EM_AARCH64 || 0x800e2cL !in initArrayTargets()) return 0
+        var count = 0
+        for ((va, expected) in ARM64_VM_NULL_STORES) {
+            val o = offsetOf(va)
+            if (u(d, o, 4) != expected) continue
+            w(d, o, 4, ARM64_NOP)
+            count++
+        }
+        check(count == ARM64_VM_NULL_STORES.size) {
+            "$name: expected ${ARM64_VM_NULL_STORES.size} VM null stores, found $count"
+        }
+        return count
+    }
+
     fun gotSlotsFor(sym: String): List<Long> {
         val relKind = when (machine) {
             EM_ARM -> DT_RELENT
@@ -306,5 +329,7 @@ private fun disarm(data: ByteArray, path: String): String {
     val notes = mutableListOf<String>()
     val tamper = elf.neutraliseTamperDispatch()
     if (tamper > 0) notes += "$tamper tamper dispatch calls -> nop"
+    val nullStores = elf.neutraliseNullStores()
+    if (nullStores > 0) notes += "$nullStores VM null stores -> nop"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
