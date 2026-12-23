@@ -2,6 +2,7 @@ package app.zev.tvqa.patches
 
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn
+import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -10,10 +11,14 @@ import app.reseam.patch.replace
 
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
-    compatibleWith(TVQUICKACTIONS, TVQUICKACTIONS_DIRECT)
+    compatibleWith(
+        TVQUICKACTIONS("3.8.0", "3.9.0", "3.10.0"),
+        TVQUICKACTIONS_DIRECT("3.10.0"),
+    )
     execute {
         grantPlayLicence()
-        grantDirectLicence()
+        runCatching { grantDirectLicence() }
+            .onFailure { log.warn("tvQuickActions direct licence gate not present: ${it.message?.lineSequence()?.firstOrNull()}") }
         disarmNativeEngine()
     }
 }
@@ -22,6 +27,7 @@ private fun grantPlayLicence() {
     val policyStore = method {
         strings("lastResponse")
         returns(Type.Void)
+        param(0, Type.Int)
         paramCount(2)
     }
     method {
