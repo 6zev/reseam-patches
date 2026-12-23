@@ -269,6 +269,43 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return count
     }
 
+    fun neutraliseUdfTraps(): Int {
+        if (machine != EM_AARCH64 || 0x800e2cL !in initArrayTargets()) return 0
+        val shoff = u(d, 0x28, 8)
+        val shentsize = u(d, 0x3A, 2).toInt()
+        val shnum = u(d, 0x3C, 2).toInt()
+        val shstrndx = u(d, 0x3E, 2).toInt()
+        val strOff = u(d, (shoff + shstrndx * shentsize + 0x18).toInt(), 8)
+        var textOffset = -1
+        var textSize = 0L
+        for (i in 0 until shnum) {
+            val sh = shoff + i * shentsize
+            var p = (strOff + u(d, sh.toInt(), 4)).toInt()
+            val name = StringBuilder()
+            while (p < d.size && d[p].toInt() != 0) {
+                name.append(d[p].toInt().toChar())
+                p++
+            }
+            if (name.toString() == ".text") {
+                textOffset = u(d, (sh + 0x18).toInt(), 8).toInt()
+                textSize = u(d, (sh + 0x20).toInt(), 8)
+            }
+        }
+        check(textOffset >= 0 && textSize > 0) { "$name: no .text section" }
+        var count = 0
+        var p = textOffset
+        val end = textOffset + textSize.toInt() - 4
+        while (p <= end) {
+            if (u(d, p, 4) == 0L) {
+                w(d, p, 4, ARM64_NOP)
+                count++
+            }
+            p += 4
+        }
+        check(count in 100..500) { "$name: expected 100..500 udf#0 traps, found $count" }
+        return count
+    }
+
     fun gotSlotsFor(sym: String): List<Long> {
         val relKind = when (machine) {
             EM_ARM -> DT_RELENT
@@ -335,5 +372,7 @@ private fun disarm(data: ByteArray, path: String): String {
     if (tamper > 0) notes += "$tamper tamper dispatch calls -> nop"
     val nullStores = elf.neutraliseNullStores()
     if (nullStores > 0) notes += "$nullStores VM null stores -> nop"
+    val udf = elf.neutraliseUdfTraps()
+    if (udf > 0) notes += "$udf udf#0 traps -> nop"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
