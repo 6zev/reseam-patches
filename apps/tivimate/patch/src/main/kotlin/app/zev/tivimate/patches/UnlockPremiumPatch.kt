@@ -13,7 +13,6 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
             val name = if (index == 1) "classes.dex" else "classes$index.dex"
             files.copy("resources/tivimate-mod-dex/$name", name)
         }
-        files.copy("resources/tivimate-decrypted/classes22.dex", "classes22.dex")
         for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
             files.delete("lib/$abi/libdexprotector.so")
         }
