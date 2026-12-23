@@ -343,6 +343,24 @@ private class Elf(private val d: ByteArray, private val name: String) {
         }
         return count
     }
+
+    fun neutraliseNullMidCall(): Int {
+        if (machine != EM_ARM) return 0
+        val dispatch = symbolValue("Java_p0_e_nativeDispatch") ?: return 0
+        val seg = executable().firstOrNull { dispatch >= it.vaddr && dispatch < it.vaddr + it.size } ?: return 0
+        val start = offsetOf(dispatch and 1L.inv())
+        val stop = minOf(seg.offset.toInt() + seg.size.toInt() - 4, start + 0x100000)
+        var count = 0
+        var p = start
+        while (p + 0x16 <= stop) {
+            if (u(d, p, 4) == 0xE0C4F8D4L && u(d, p + 0x14, 2) == 0x47F0L) {
+                w(d, p + 0x14, 2, 0x2000L)
+                count++
+            }
+            p += 2
+        }
+        return count
+    }
 }
 
 private fun disarm(data: ByteArray, path: String): String {
@@ -365,5 +383,7 @@ private fun disarm(data: ByteArray, path: String): String {
         }
         notes += "nativeControl@0x${jni.toString(16)} -> ret"
     }
+    val midCalls = elf.neutraliseNullMidCall()
+    if (midCalls > 0) notes += "$midCalls null-mid CallIntMethod -> movs r0,#0"
     return notes.joinToString("; ")
 }
