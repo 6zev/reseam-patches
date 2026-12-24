@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="unlock_premium">Unlock Premium</string>
-    <string name="unlock_premium_description">Unlocks atvTools 2.0.0 (build 66, dev.vodik7.atvtools) premium: seeds an active Play purchase into BillingHelper, closes the purchase screen, spoofs the stock X-Android-Cert header for Firebase, disarms the VM-obfuscated native certificate/runtime integrity constructors in liba.so and neutralises native process-termination PLT stubs across ABIs.</string>
-</resources>
