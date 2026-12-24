@@ -5,6 +5,7 @@ import app.reseam.patch.FieldTarget
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.after
+import app.reseam.patch.dex.Opcode
 import app.reseam.patch.field
 import app.reseam.patch.invoke
 import app.reseam.patch.klass
@@ -74,6 +75,30 @@ val unlockPremium = patch(OttnavPatchStrings.unlockPremium) {
                 calls(MethodRef("Ljava/lang/Class;", "getDeclaredField", "(Ljava/lang/String;)Ljava/lang/reflect/Field;"))
             }.replace { returnVoid() }
         }.onFailure { log.warn("anti-proxy check hook skipped: ${it.message?.lineSequence()?.firstOrNull()}") }
+
+        runCatching {
+            method {
+                returns(Type.Void)
+                param(0, Type.Long)
+                paramCount(1)
+                calls(
+                    MethodRef(
+                        "Ljava/util/concurrent/ScheduledThreadPoolExecutor;",
+                        "schedule",
+                        "(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;",
+                    ),
+                )
+            }.replace { returnVoid() }
+        }.onFailure { log.warn("delayed crash scheduler hook skipped: ${it.message?.lineSequence()?.firstOrNull()}") }
+
+        runCatching {
+            methods {
+                name("run")
+                returns(Type.Void)
+                paramCount(0)
+                opcodeSequence(Opcode.CONST_4, Opcode.THROW)
+            }.forEach { replace { returnVoid() } }
+        }.onFailure { log.warn("null-throw runnable hook skipped: ${it.message?.lineSequence()?.firstOrNull()}") }
     }
 }
 
