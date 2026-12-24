@@ -35,25 +35,7 @@ private const val ARM64_POP_LR = 0xf84107feL
 private const val ARM64_RET = 0xd65f03c0L
 private const val ARM64_BL = 0x94000000L
 private const val ARM64_BL_MASK = 0xfc000000L
-private const val ARM64_NOP = 0xd503201fL
-private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
-    0x801244L to 0xa18f10L,
-    0x801984L to 0x80ad94L,
-)
-
-private val ARM64_VM_NULL_STORES = listOf(
-    0x86ed04L to 0x3900010aL,
-    0x86ed34L to 0x3900010cL,
-    0x86ed70L to 0xb900014bL,
-    0x86eda8L to 0xb900014cL,
-    0x8813b4L to 0xb900011fL,
-    0x881d08L to 0xb900011fL,
-    0x885010L to 0xb900011fL,
-    0x88501cL to 0xb900011fL,
-    0x887f30L to 0xb900011fL,
-    0x88b824L to 0xb900011fL,
-    0xa0e274L to 0xb900011fL,
-)
+private const val ARM64_APK_INTEGRITY_CTOR = 0x85ff78L
 
 fun PatchRuntime.disarmNativeChecks() {
     var patched = 0
@@ -213,99 +195,20 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return ins == (ARM64_BL or (disp and 0x03FFFFFFL))
     }
 
-    fun neutraliseExitTraps(): Int {
+    fun disableApkIntegrityCtor(): Int {
         if (machine != EM_AARCH64) return 0
-        val targets = listOf("exit", "_exit")
-            .flatMap { gotSlotsFor(it) }
-            .mapNotNull { pltStubForGot(it) }
-        if (targets.isEmpty()) return 0
-        var count = 0
-        for (s in executable()) {
-            var p = s.offset.toInt()
-            val end = p + s.size.toInt() - 24
-            while (p <= end) {
-                val va = s.vaddr + (p - s.offset)
-                if (u(d, p, 4) == ARM64_PUSH_LR &&
-                    u(d, p + 8, 4) == ARM64_PUSH_LR &&
-                    u(d, p + 12, 4) == (ARM64_BL or 0x03FFFFFDL) &&
-                    u(d, p + 16, 4) == ARM64_POP_LR &&
-                    targets.any { isBlTo(p + 4, va + 4, it) }
-                ) {
-                    w(d, p, 4, ARM64_RET)
-                    count++
-                }
-                p += 4
-            }
+        val base = dynamic[DT_INIT_ARRAY] ?: return 0
+        val size = dynamic[DT_INIT_ARRAYSZ] ?: return 0
+        val matches = relocs(DT_RELA, DT_RELASZ, DT_RELAENT).filter {
+            it.type == R_AARCH64_RELATIVE && it.addend == ARM64_APK_INTEGRITY_CTOR &&
+                it.offset >= base && it.offset < base + size
         }
-        return count
-    }
-
-    fun neutraliseTamperDispatch(): Int {
-        if (machine != EM_AARCH64) return 0
-        if (0x800e2cL !in initArrayTargets()) return 0
-        var count = 0
-        for ((va, target) in ARM64_TAMPER_DISPATCH_CALLS) {
-            val o = offsetOf(va)
-            if (!isBlTo(o, va, target)) continue
-            w(d, o, 4, ARM64_NOP)
-            count++
-        }
-        check(count == ARM64_TAMPER_DISPATCH_CALLS.size) {
-            "$name: expected ${ARM64_TAMPER_DISPATCH_CALLS.size} tamper dispatch calls, found $count"
-        }
-        return count
-    }
-
-    fun neutraliseNullStores(): Int {
-        if (machine != EM_AARCH64 || 0x800e2cL !in initArrayTargets()) return 0
-        var count = 0
-        for ((va, expected) in ARM64_VM_NULL_STORES) {
-            val o = offsetOf(va)
-            if (u(d, o, 4) != expected) continue
-            w(d, o, 4, ARM64_NOP)
-            count++
-        }
-        check(count == ARM64_VM_NULL_STORES.size) {
-            "$name: expected ${ARM64_VM_NULL_STORES.size} VM null stores, found $count"
-        }
-        return count
-    }
-
-    fun neutraliseUdfTraps(): Int {
-        if (machine != EM_AARCH64 || 0x800e2cL !in initArrayTargets()) return 0
-        val shoff = u(d, 0x28, 8)
-        val shentsize = u(d, 0x3A, 2).toInt()
-        val shnum = u(d, 0x3C, 2).toInt()
-        val shstrndx = u(d, 0x3E, 2).toInt()
-        val strOff = u(d, (shoff + shstrndx * shentsize + 0x18).toInt(), 8)
-        var textOffset = -1
-        var textSize = 0L
-        for (i in 0 until shnum) {
-            val sh = shoff + i * shentsize
-            var p = (strOff + u(d, sh.toInt(), 4)).toInt()
-            val name = StringBuilder()
-            while (p < d.size && d[p].toInt() != 0) {
-                name.append(d[p].toInt().toChar())
-                p++
-            }
-            if (name.toString() == ".text") {
-                textOffset = u(d, (sh + 0x18).toInt(), 8).toInt()
-                textSize = u(d, (sh + 0x20).toInt(), 8)
-            }
-        }
-        check(textOffset >= 0 && textSize > 0) { "$name: no .text section" }
-        var count = 0
-        var p = textOffset
-        val end = textOffset + textSize.toInt() - 4
-        while (p <= end) {
-            if (u(d, p, 4) == 0L) {
-                w(d, p, 4, ARM64_NOP)
-                count++
-            }
-            p += 4
-        }
-        check(count in 100..500) { "$name: expected 100..500 udf#0 traps, found $count" }
-        return count
+        if (matches.isEmpty()) return 0
+        check(matches.size == 1) { "$name: expected 1 APK integrity ctor reloc, found ${matches.size}" }
+        val r = matches.single()
+        w(d, r.addendAt - 8, 8, 0L)
+        w(d, r.addendAt, 8, 0L)
+        return 1
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -370,11 +273,7 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
-    val tamper = elf.neutraliseTamperDispatch()
-    if (tamper > 0) notes += "$tamper tamper dispatch calls -> nop"
-    val nullStores = elf.neutraliseNullStores()
-    if (nullStores > 0) notes += "$nullStores VM null stores -> nop"
-    val udf = elf.neutraliseUdfTraps()
-    if (udf > 0) notes += "$udf udf#0 traps -> nop"
+    val ctor = elf.disableApkIntegrityCtor()
+    if (ctor > 0) notes += "$ctor APK integrity ctor disabled"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
