@@ -246,6 +246,14 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return 1
     }
 
+    fun forceSignatureBlockMatch(): Int {
+        if (machine != EM_AARCH64) return 0
+        val p = offsetOf(0x86c49cL).toInt()
+        if (u(d, p, 4) != 0x3dc03101L) return 0
+        w(d, p, 4, 0x3dc00120L)
+        return 1
+    }
+
     fun gotSlotsFor(sym: String): List<Long> {
         val relKind = when (machine) {
             EM_ARM -> DT_RELENT
@@ -312,7 +320,7 @@ private fun disarm(data: ByteArray, path: String): String {
     if (dispatch > 0) notes += "$dispatch tamper dispatch calls -> nop"
     val integrity = elf.neutraliseRuntimeIntegrity()
     if (integrity > 0) notes += "$integrity runtime integrity check -> ret"
-    val ctor = elf.disableApkIntegrityCtor()
-    if (ctor > 0) notes += "$ctor APK integrity ctor disabled"
+    val match = elf.forceSignatureBlockMatch()
+    if (match > 0) notes += "$match APK signature block check forced"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
 }
