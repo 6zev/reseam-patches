@@ -10,16 +10,20 @@ import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.zev.atvtools.bindings.AtvToolsPremium
-import kotlin.io.encoding.Base64
+import app.zev.atvtools.bindings.OriginalApkView
+import java.io.OutputStream
+
+private object PatchFiles
 
 val unlockPremium = patch(AtvToolsPatchStrings.unlockPremium) {
     description(AtvToolsPatchStrings.unlockPremiumDescription)
     compatibleWith(
         ATVTOOLS("2.0.0", "66"),
     )
-    dependsOn(spoofApkFileAccess)
     execute {
-        prepareOriginalApkView()
+        val originalSize = embedOriginalApk()
+        prepareOriginalApkView(originalSize)
+        check(redirectOriginalApkReads() > 0) { "atvTools: liba.so APK redirect not applied" }
         seedPurchase()
         closePremiumScreen()
         spoofCertificateHeader()
@@ -27,12 +31,20 @@ val unlockPremium = patch(AtvToolsPatchStrings.unlockPremium) {
     }
 }
 
-private fun PatchRuntime.prepareOriginalApkView() {
-    val packageName = manifest.packageName ?: error("Application package is missing")
-    val encodedSignature = Base64.encode(
-        files.signers().firstOrNull()
-            ?: error("The input APK has no original v2/v3 signing certificate"),
-    )
+private fun PatchRuntime.embedOriginalApk(): Long {
+    val size = files.sourceStream().use { it.copyTo(OutputStream.nullOutputStream()) }
+    check(size > 0) { "Cannot measure the input APK" }
+    files.sourceStream().use { files.writeStored("assets/zev_orig.apk", it) }
+    for (abi in listOf("arm64-v8a", "armeabi-v7a")) {
+        val path = "lib/$abi/libzevapk.so"
+        javaClass.getResourceAsStream("/$path")?.use { files.write(path, it) }
+            ?: PatchFiles::class.java.getResourceAsStream("/$path")?.use { files.write(path, it) }
+            ?: error("Missing helper library $path")
+    }
+    return size
+}
+
+private fun prepareOriginalApkView(expectedSize: Long) {
     val loadLibrary = method {
         strings("a")
         calls {
@@ -40,14 +52,14 @@ private fun PatchRuntime.prepareOriginalApkView() {
             name("loadLibrary")
         }
     }
-    val initializer = klass(loadLibrary.owner).method("<clinit>")
-    initializer.before {
-        call(
-            NativeCreatorView.initializeBeforeNativeLibrary,
-            string(packageName),
-            string(encodedSignature),
-            string("liba.so"),
-        )
+    val onCreate = method {
+        inClass(klass(loadLibrary.owner))
+        name("onCreate")
+        returns(Type.Void)
+        paramCount(0)
+    }
+    onCreate.before {
+        call(OriginalApkView.prepare, thisObject, long(expectedSize))
     }
 }
 

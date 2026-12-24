@@ -311,6 +311,124 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return null
     }
 
+    fun pltStubByGot(): Map<Long, Long> {
+        val out = mutableMapOf<Long, Long>()
+        val validGot = relocs(23L, DT_PLTRELSZ, DT_RELAENT).map { it.offset }.toSet()
+        for (s in executable()) {
+            var p = s.offset.toInt()
+            val end = p + s.size.toInt() - 16
+            while (p <= end) {
+                val va = s.vaddr + (p - s.offset)
+                if (va and 0xFL != 0L) {
+                    p += 4
+                    continue
+                }
+                val w0 = u(d, p, 4); val w1 = u(d, p + 4, 4); val w3 = u(d, p + 12, 4)
+                if ((w0 and 0x9F00001FL) == 0x90000010L && (w1 and 0xFFC003FFL) == 0xF9400211L && w3 == 0xD61F0220L) {
+                    var page = ((w0 ushr 29) and 3L) or (((w0 ushr 5) and 0x7FFFFL) shl 2)
+                    if (page and 0x100000000L != 0L) page -= 0x200000000L
+                    val adrp = (va and 0xFFFL.inv()) + (page shl 12)
+                    val got = adrp + (((w1 ushr 10) and 0xFFFL) shl 3)
+                    if (got in validGot) out[got] = va
+                }
+                p += 4
+            }
+        }
+        return out
+    }
+
+    fun blTargets(): Set<Long> {
+        val out = mutableSetOf<Long>()
+        for (s in executable()) {
+            var p = s.offset.toInt()
+            val end = p + s.size.toInt() - 4
+            while (p <= end) {
+                val ins = u(d, p, 4)
+                if ((ins and ARM64_BL_MASK) == ARM64_BL) {
+                    var disp = ins and 0x03FFFFFFL
+                    if (disp and 0x02000000L != 0L) disp -= 0x04000000L
+                    out += s.vaddr + (p - s.offset) + (disp shl 2)
+                }
+                p += 4
+            }
+        }
+        return out
+    }
+
+    fun redirectApkOpens(hooks: List<Pair<String, String>>): Int {
+        if (machine != EM_AARCH64) return 0
+        val stubByGot = pltStubByGot()
+        val dlsym = gotSlotsFor("dlsym").mapNotNull { stubByGot[it] }.firstOrNull()
+            ?: error("$name: dlsym@plt not found")
+        val stubs = stubByGot.values.sorted()
+        check(stubs.size > 100) { "$name: unexpected PLT stub count ${stubs.size}" }
+        val targets = hooks.map { (libc, hook) ->
+            val stub = gotSlotsFor(libc).mapNotNull { stubByGot[it] }.firstOrNull()
+                ?: error("$name: $libc@plt not found")
+            stub to hook
+        }
+        val used = blTargets()
+        val forbidden = targets.map { it.first }.toSet() + dlsym
+        val quads = mutableListOf<Long>()
+        var cursor = stubs.min()!!
+        while (quads.size < targets.size) {
+            val block = (0..4).map { cursor + it * 16L }
+            if (block.size == 5 && block.none { it in used || it in forbidden }) {
+                quads += block.first()
+                cursor = block.last() + 16
+            } else {
+                cursor += 16
+            }
+            check(cursor < stubs.max()!!) { "$name: not enough unused PLT stubs for APK redirect" }
+        }
+        for (entry in targets.zip(quads)) {
+            val (stub, hook) = entry.first
+            val quad = entry.second
+            val p = offsetOf(quad).toInt()
+            val bl = 0x94000000L or (((dlsym - (quad + 0x14)) shr 2) and 0x03FFFFFFL)
+            val words = longArrayOf(
+                0xa9bc7bf3L, 0xa90107e0L, 0xf90013e2L, 0x100001a1L,
+                0xd2800000L, bl, 0xaa0003f0L, 0xa94107e0L,
+                0xf94013e2L, 0xa8c47bf3L, 0xd61f0200L, 0xd503201fL,
+                0xd503201fL, 0xd503201fL, 0L, 0L,
+            )
+            for ((i, word) in words.withIndex()) w(d, p + 4 * i, 4, word)
+            val nameBytes = hook.toByteArray(Charsets.US_ASCII)
+            check(nameBytes.size <= 16) { "hook symbol too long: $hook" }
+            for (i in 0 until 16) {
+                d[p + 0x40 + i] = if (i < nameBytes.size) nameBytes[i] else 0
+            }
+            val branch = 0x14000000L or (((quad - stub) shr 2) and 0x03FFFFFFL)
+            w(d, offsetOf(stub), 4, branch)
+        }
+        return targets.size
+    }
+
+}
+
+private val ARM64_APK_OPEN_HOOKS = listOf(
+    "__open_2" to "zev_orig_open2",
+    "open" to "zev_orig_open",
+    "fopen" to "zev_orig_fopen",
+    "stat" to "zev_orig_stat",
+    "access" to "zev_orig_access",
+)
+
+fun PatchRuntime.redirectOriginalApkReads(): Int {
+    var patched = 0
+    for (component in files.components()) {
+        val apk = files.component(component)
+        val path = "lib/arm64-v8a/liba.so"
+        if (path !in apk.list()) continue
+        val bytes = apk.read(path) ?: error("Cannot read $path")
+        val elf = Elf(bytes, path)
+        val count = elf.redirectApkOpens(ARM64_APK_OPEN_HOOKS)
+        if (count == 0) continue
+        apk.writeStored(path, bytes)
+        log.info("atvTools $path: $count APK open redirects installed")
+        patched++
+    }
+    return patched
 }
 
 private fun disarm(data: ByteArray, path: String): String {
