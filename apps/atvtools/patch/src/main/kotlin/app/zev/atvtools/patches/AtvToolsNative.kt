@@ -36,6 +36,8 @@ private const val ARM64_RET = 0xd65f03c0L
 private const val ARM64_BL = 0x94000000L
 private const val ARM64_BL_MASK = 0xfc000000L
 private const val ARM64_APK_INTEGRITY_CTOR = 0x85ff78L
+private const val ARM64_RUNTIME_INTEGRITY = 0x86e074L
+private const val ARM64_RUNTIME_INTEGRITY_PROLOGUE = 0xa9bb7bfdL
 private const val ARM64_NOP = 0xd503201fL
 private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
     0x801244L to 0xa18f10L,
@@ -200,6 +202,20 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return ins == (ARM64_BL or (disp and 0x03FFFFFFL))
     }
 
+    fun neutraliseRuntimeIntegrity(): Int {
+        if (machine != EM_AARCH64) return 0
+        val p = offsetOf(ARM64_RUNTIME_INTEGRITY).toInt()
+        if (u(d, p, 4) != ARM64_RUNTIME_INTEGRITY_PROLOGUE) return 0
+        val expected = longArrayOf(
+            0xf9000bfcL, 0xa9025ff8L, 0xa90357f6L, 0xa9044ff4L, 0x910003fdL,
+        )
+        for ((i, word) in expected.withIndex()) {
+            check(u(d, p + 4 * (i + 1), 4) == word) { "$name: unexpected runtime integrity prologue at ${ARM64_RUNTIME_INTEGRITY + 4 * (i + 1)}" }
+        }
+        w(d, p, 4, ARM64_RET)
+        return 1
+    }
+
     fun neutraliseTamperDispatch(): Int {
         if (machine != EM_AARCH64) return 0
         val targets = initArrayTargets()
@@ -294,6 +310,8 @@ private fun disarm(data: ByteArray, path: String): String {
     val notes = mutableListOf<String>()
     val dispatch = elf.neutraliseTamperDispatch()
     if (dispatch > 0) notes += "$dispatch tamper dispatch calls -> nop"
+    val integrity = elf.neutraliseRuntimeIntegrity()
+    if (integrity > 0) notes += "$integrity runtime integrity check -> ret"
     val ctor = elf.disableApkIntegrityCtor()
     if (ctor > 0) notes += "$ctor APK integrity ctor disabled"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
