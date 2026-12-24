@@ -2,7 +2,20 @@
 
 package app.zev.atvtools
 
+import android.util.Log
 import app.reseam.runtime.Export
+
+private const val TAG = "zev-atvtools"
+
+@Export
+fun logResult(tag: String, value: Any?) {
+    Log.d(TAG, "$tag: $value")
+}
+
+@Export
+fun logInt(tag: String, value: Int) {
+    Log.d(TAG, "$tag: $value")
+}
 
 @Export
 fun seed(helper: Any) {

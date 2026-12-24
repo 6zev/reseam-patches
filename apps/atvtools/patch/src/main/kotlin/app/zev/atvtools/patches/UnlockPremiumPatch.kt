@@ -21,7 +21,27 @@ val unlockPremium = patch(AtvToolsPatchStrings.unlockPremium) {
         closePremiumScreen()
         spoofCertificateHeader()
         suppressErrorToasts()
+        logNativeActions()
         disarmNativeChecks()
+    }
+}
+
+private fun logNativeActions() {
+    method {
+        inClass(klass("Lk0/a;"))
+        name("a")
+        returns("Ljava/lang/String;")
+        paramCount(2)
+    }.after {
+        call(AtvToolsPremium.logResult, string("nativeConnect"), result)
+    }
+    method {
+        inClass(klass("Lk0/a;"))
+        name("k")
+        returns("I")
+        paramCount(0)
+    }.after {
+        call(AtvToolsPremium.logInt, string("nativeStart"), result)
     }
 }
 
