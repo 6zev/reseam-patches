@@ -36,6 +36,11 @@ private const val ARM64_RET = 0xd65f03c0L
 private const val ARM64_BL = 0x94000000L
 private const val ARM64_BL_MASK = 0xfc000000L
 private const val ARM64_APK_INTEGRITY_CTOR = 0x85ff78L
+private const val ARM64_NOP = 0xd503201fL
+private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
+    0x801244L to 0xa18f10L,
+    0x801984L to 0x80ad94L,
+)
 
 fun PatchRuntime.disarmNativeChecks() {
     var patched = 0
@@ -195,6 +200,20 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return ins == (ARM64_BL or (disp and 0x03FFFFFFL))
     }
 
+    fun neutraliseTamperDispatch(): Int {
+        if (machine != EM_AARCH64) return 0
+        val targets = initArrayTargets()
+        if (0x800e2cL !in targets) return 0
+        var count = 0
+        for ((va, target) in ARM64_TAMPER_DISPATCH_CALLS) {
+            val p = offsetOf(va).toInt()
+            check(isBlTo(p, va, target)) { "$name: expected BL at $va to $target" }
+            w(d, p, 4, ARM64_NOP)
+            count++
+        }
+        return count
+    }
+
     fun disableApkIntegrityCtor(): Int {
         if (machine != EM_AARCH64) return 0
         val base = dynamic[DT_INIT_ARRAY] ?: return 0
@@ -273,6 +292,8 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val notes = mutableListOf<String>()
+    val dispatch = elf.neutraliseTamperDispatch()
+    if (dispatch > 0) notes += "$dispatch tamper dispatch calls -> nop"
     val ctor = elf.disableApkIntegrityCtor()
     if (ctor > 0) notes += "$ctor APK integrity ctor disabled"
     return if (notes.isEmpty()) "no anti-tamper signature matched" else notes.joinToString("; ")
