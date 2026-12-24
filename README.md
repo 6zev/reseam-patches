@@ -22,6 +22,7 @@ Currently:
 - `apps/tivimate` — Unlock Premium for TiviMate (`ar.tvplayer.tv`): forces the central entitlement gate and neutralises the three signature/anti-tamper checks that reject a re-signed APK.
 - `apps/tvqa` — Unlock Pro for tvQuickActions Pro (`dev.vodik7.tvquickactions`, `dev.vodik7.tvquickactions.direct`): forces the Play LVL policy and the direct `auth.tvqa.app` JWT/device-binding gates, and structurally disarms the obfuscated `libd.so`/`liba.so` anti-tamper.
 - `apps/mystb` — Unlock Premium for MySTB+ (`com.studio23apps.smartiptv`, 1.5.1): forces every `PremiumStatus` instance to full access with `SUBSCRIBED` source.
+- `apps/ottnav` — Version-independent Unlock Premium for OTT Navigator (`studio.scillarium.ottnavigator`): locates the obfuscated premium manager by its premium-source resource ID literals and forces purchased state, premium check, licence flags, and ad/anti-proxy gates.
 - `apps/universal` — Enable debugging (off by default).
 - `shared/bundle`, `shared/gmscore` — copied from the official bundle under the `app.zev.*` namespace so they do not collide with the official bundle inside Reseam Manager.
 

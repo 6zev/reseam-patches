@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_premium">Unlock Premium</string>
+    <string name="unlock_premium_description">Unlocks OTT Navigator Premium across versions by fingerprinting the premium-status resource IDs instead of obfuscated class names: forces the purchased state, the premium check, and the internal licence flags (disabling ad gating and the anti-proxy check).</string>
+</resources>
