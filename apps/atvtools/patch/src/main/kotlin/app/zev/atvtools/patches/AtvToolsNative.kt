@@ -42,6 +42,8 @@ private val ARM64_TAMPER_DISPATCH_CALLS = listOf(
 )
 
 private val ARM64_VM_NULL_STORES = listOf(
+    0x86ed04L to 0x3900010aL,
+    0x86ed34L to 0x3900010cL,
     0x86ed70L to 0xb900014bL,
     0x86eda8L to 0xb900014cL,
     0x8813b4L to 0xb900011fL,
