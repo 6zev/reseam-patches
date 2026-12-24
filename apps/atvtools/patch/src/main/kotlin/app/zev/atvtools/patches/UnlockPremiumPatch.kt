@@ -1,7 +1,7 @@
 package app.zev.atvtools.patches
 
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.Type
-import app.reseam.patch.alwaysReturnNull
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.invoke
@@ -10,19 +10,44 @@ import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.zev.atvtools.bindings.AtvToolsPremium
+import kotlin.io.encoding.Base64
 
 val unlockPremium = patch(AtvToolsPatchStrings.unlockPremium) {
     description(AtvToolsPatchStrings.unlockPremiumDescription)
     compatibleWith(
         ATVTOOLS("2.0.0", "66"),
     )
+    dependsOn(spoofApkFileAccess)
     execute {
+        prepareOriginalApkView()
         seedPurchase()
         closePremiumScreen()
         spoofCertificateHeader()
-        suppressErrorToasts()
         logNativeActions()
-        disarmNativeChecks()
+    }
+}
+
+private fun PatchRuntime.prepareOriginalApkView() {
+    val packageName = manifest.packageName ?: error("Application package is missing")
+    val encodedSignature = Base64.encode(
+        files.signers().firstOrNull()
+            ?: error("The input APK has no original v2/v3 signing certificate"),
+    )
+    val loadLibrary = method {
+        strings("a")
+        calls {
+            owner("java.lang.System")
+            name("loadLibrary")
+        }
+    }
+    val initializer = klass(loadLibrary.owner).method("<clinit>")
+    initializer.before {
+        call(
+            NativeCreatorView.initializeBeforeNativeLibrary,
+            string(packageName),
+            string(encodedSignature),
+            string("liba.so"),
+        )
     }
 }
 
@@ -92,15 +117,4 @@ private fun spoofCertificateHeader() {
     certHeader.before {
         capture("cert").assign(string("0C60FB639390B7F5CFABE85F9873CE943DB7948D"))
     }
-}
-
-private fun suppressErrorToasts() {
-    method {
-        inClass(klass("LJ8/U;"))
-        name("invokeSuspend")
-    }.alwaysReturnNull()
-    method {
-        inClass(klass("LJ8/c;"))
-        name("invokeSuspend")
-    }.alwaysReturnNull()
 }
