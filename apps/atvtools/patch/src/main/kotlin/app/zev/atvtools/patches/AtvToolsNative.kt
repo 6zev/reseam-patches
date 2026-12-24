@@ -355,6 +355,19 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return out
     }
 
+    fun neutraliseMutexDestroy(): Int {
+        if (machine != EM_AARCH64) return 0
+        val stubByGot = pltStubByGot()
+        val stub = gotSlotsFor("pthread_mutex_destroy").mapNotNull { stubByGot[it] }.firstOrNull()
+            ?: return 0
+        val p = offsetOf(stub).toInt()
+        w(d, p, 4, 0x52800000L)
+        w(d, p + 4, 4, ARM64_RET)
+        w(d, p + 8, 4, ARM64_NOP)
+        w(d, p + 12, 4, ARM64_NOP)
+        return 1
+    }
+
     fun redirectApkOpens(hooks: List<Pair<String, String>>): Int {
         if (machine != EM_AARCH64) return 0
         val stubByGot = pltStubByGot()
@@ -423,9 +436,10 @@ fun PatchRuntime.redirectOriginalApkReads(): Int {
         val bytes = apk.read(path) ?: error("Cannot read $path")
         val elf = Elf(bytes, path)
         val count = elf.redirectApkOpens(ARM64_APK_OPEN_HOOKS)
-        if (count == 0) continue
+        val mutex = elf.neutraliseMutexDestroy()
+        if (count == 0 && mutex == 0) continue
         apk.writeStored(path, bytes)
-        log.info("atvTools $path: $count APK open redirects installed")
+        log.info("atvTools $path: $count APK open redirects installed, $mutex mutex_destroy -> ret")
         patched++
     }
     return patched
