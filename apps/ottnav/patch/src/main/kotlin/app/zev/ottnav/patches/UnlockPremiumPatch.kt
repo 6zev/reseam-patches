@@ -5,11 +5,11 @@ import app.reseam.patch.FieldTarget
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.after
-import app.reseam.patch.dex.Opcode
 import app.reseam.patch.field
 import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.replace
 import app.reseam.patch.types.MethodRef
@@ -44,37 +44,27 @@ val unlockPremium = patch(OttnavPatchStrings.unlockPremium) {
         }
         val premiumFlags = flagFields.take(4)
 
-        manager.method("<init>") {
-            returns(Type.Void)
-            paramCount(0)
-        }.after {
-            applyPremiumFlags(premiumFlags)
-        }
-
-        method {
+        val checks = methods {
             inClass(manager)
             returns(Type.Boolean)
             paramCount(0)
-            calls(MethodRef("Ljava/lang/Boolean;", "booleanValue", "()Z"))
-        }.alwaysReturn(true)
+        }
+        check(checks.all.isNotEmpty()) {
+            "OTT Navigator premium manager has no boolean entitlement check in $owner"
+        }
+        checks.forEach { alwaysReturn(true) }
 
-        runCatching {
-            method {
-                inClass(manager)
-                returns(Type.Int)
-                paramCount(0)
-            }.alwaysReturn(2)
-        }.onFailure { log.warn("premium status source hook skipped: ${it.message?.lineSequence()?.firstOrNull()}") }
+        methods {
+            inClass(manager)
+            returns(Type.Int)
+            paramCount(0)
+        }.forEach { alwaysReturn(2) }
 
-        method {
+        methods {
             inClass(manager)
             returns(Type.Void)
             paramCount(0)
-            opcode(Opcode.MONITOR_ENTER)
-        }.replace {
-            applyPremiumFlags(premiumFlags)
-            returnVoid()
-        }
+        }.forEach { after { applyPremiumFlags(premiumFlags) } }
 
         runCatching {
             method {
