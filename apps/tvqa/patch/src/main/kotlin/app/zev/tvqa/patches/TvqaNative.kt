@@ -373,7 +373,9 @@ private fun disarm(data: ByteArray, path: String): String {
     val notes = mutableListOf(
         if (keepConstructors) "ctors kept (JNI mid init)" else "${elf.neutraliseConstructors(gadget)} ctors -> ret@0x${gadget.toString(16)}"
     )
-    for (sym in listOf("pthread_mutex_destroy", "dlclose")) {
+    val stubs = listOf("pthread_mutex_destroy", "dlclose") +
+        if (keepConstructors) listOf("exit", "_exit", "abort") else emptyList()
+    for (sym in stubs) {
         for (got in elf.gotSlotsFor(sym)) {
             val stub = elf.pltStubForGot(got) ?: continue
             elf.noopStub(stub)
