@@ -2,12 +2,17 @@ package app.zev.tvqa.patches
 
 import app.reseam.patch.ExtClass
 import app.reseam.patch.ExternalPatch
+import app.reseam.patch.dex.Opcode
 import app.reseam.patch.Type
+import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.field
 import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
+import app.reseam.patch.points
 import kotlin.io.encoding.Base64
 
 private val spoofApkFileAccess =
@@ -48,5 +53,21 @@ val tvQuickActionsIntegrity =
             log.info(
                 "Startup: ${applicationConstructor.descriptor} prepares original APK access before libd.so loading.",
             )
+            val modeField = field("Ldev/vodik7/tvquickactions/W;", "X", "I")
+            methods {
+                strings("selected_speed_up_modes")
+                inClass(klass("Ldev/vodik7/tvquickactions/W;"))
+            }.points {
+                opcode(Opcode.IPUT)
+                field {
+                    owner("Ldev/vodik7/tvquickactions/W;")
+                    name("X")
+                }
+            }.all.forEach {
+                it.after {
+                    thisObject.set(modeField, int(1))
+                }
+            }
+            log.info("Server: ADB speed-up mode forced to attached-to-main-process.")
         }
     }
