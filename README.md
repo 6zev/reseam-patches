@@ -19,7 +19,7 @@ Currently:
 - `apps/daremote` — Pro unlock (version-independent) and GmsCore support for Google sign-in / Drive sync.
 - `apps/vidhub` — Unlock Premium for VidHub (`com.oumi.utility.media.hub`), including a native exit trap for the NetEase NIS shell.
 - `apps/s3drive` — Unlock Ultimate / Business for S3Drive (`com.s3.drive.file.explorer.storage.cloud.manager`) by patching the Dart AOT entitlement gates in `libapp.so`.
-- `apps/tivimate` — Unlock Premium for TiviMate (`ar.tvplayer.tv`): forces the central entitlement gate and neutralises the three signature/anti-tamper checks that reject a re-signed APK.
+- `apps/tivimate` — Version-independent Unlock Premium for TiviMate (`ar.tvplayer.tv`): replaces premium checks in DexProtector's decrypted payload at runtime and uses an arm64/arm32-compatible signature-killer layer; avoids the 32-bit black screen caused by ShadowHook/bytehook APK hooks.
 - `apps/tvqa` — Unlock Pro for tvQuickActions Pro (`dev.vodik7.tvquickactions`, `dev.vodik7.tvquickactions.direct`): forces the Play LVL policy and the direct `auth.tvqa.app` JWT/device-binding gates, and structurally disarms the obfuscated `libd.so`/`liba.so` anti-tamper.
 - `apps/mystb` — Unlock Premium for MySTB+ (`com.studio23apps.smartiptv`, 1.5.1): forces every `PremiumStatus` instance to full access with `SUBSCRIBED` source.
 - `apps/ottnav` — Version-independent Unlock Premium for OTT Navigator (`studio.scillarium.ottnavigator`): locates the obfuscated premium manager by its premium-source resource ID literals and forces purchased state, premium check, licence flags, and ad/anti-proxy gates.

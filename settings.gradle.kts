@@ -16,3 +16,10 @@ plugins {
 }
 
 rootProject.name = "6zev-patches"
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

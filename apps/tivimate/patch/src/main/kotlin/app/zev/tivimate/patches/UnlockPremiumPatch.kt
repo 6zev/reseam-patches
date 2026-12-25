@@ -1,47 +1,50 @@
 package app.zev.tivimate.patches
 
+import app.reseam.patch.ExtClass
+import app.reseam.patch.after
+import app.reseam.patch.before
+import app.reseam.patch.klass
+import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
+
+private object Premium : ExtClass("app.zev.tivimate.premium.Premium") {
+    val unlock by static("android.app.Application")
+}
+
+private object IntegrityBootstrap : ExtClass("app.zev.tivimate.premium.IntegrityBootstrap") {
+    val install by static()
+}
 
 val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
     description(TivimatePatchStrings.unlockPremiumRuntimeDescription)
     compatibleWith(TIVIMATE)
     execute {
-        for (name in listOf("classes.dex", "classes2.dex", "classes3.dex")) {
-            files.delete(name)
-        }
-        for (index in 1..21) {
-            val name = if (index == 1) "classes.dex" else "classes$index.dex"
-            files.copy("resources/tivimate-mod-dex/$name", name)
-        }
-        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
-            files.delete("lib/$abi/libdexprotector.so")
-        }
-        for (abi in listOf("arm64-v8a", "armeabi-v7a")) {
-            for (lib in listOf("libsignkill.so", "libcockpitdotlol.so", "libiptvappsdotnet.so")) {
-                files.copy("resources/tivimate-res/lib/$abi/$lib", "lib/$abi/$lib")
+        val dexProtectorLoaded =
+            methods("dexProtectorLoaded") { strings("dexprotector") }.single()
+        val applicationConstructor =
+            method("applicationConstructor") {
+                name("<init>")
+                inClass(klass(dexProtectorLoaded.owner))
             }
+
+        applicationConstructor.before { call(IntegrityBootstrap.install) }
+        log.info("Integrity: ${applicationConstructor.descriptor} installs libsignkill before dexprotector.")
+
+        dexProtectorLoaded.after { call(Premium.unlock, thisObject) }
+        log.info("Premium: unlocks premium in the decrypted DexProtector payload.")
+
+        files.stream("META-INF/AR_KEY.RSA")?.let { signer ->
+            files.write("META-INF/AR_KEY.RSX", signer)
+            files.delete("META-INF/AR_KEY.RSA")
         }
-        for (path in RES_PATHS) {
-            files.copy("resources/tivimate-res/$path", path)
-        }
-        files.delete("assets/assets.dat")
-        files.delete("assets/art-profile/baseline.prof")
-        files.copy("resources/tivimate-res/assets/dexopt/baseline.prof", "assets/dexopt/baseline.prof")
-        files.copy("resources/tivimate-res/assets/dexopt/baseline.profm", "assets/dexopt/baseline.profm")
-        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
-            files.copy("resources/tivimate-res/lib/$abi/libavutil.so", "lib/$abi/libavutil.so")
-        }
-        files.copy(
-            "resources/tivimate-res/assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
-            "assets/protected_by_np/ApkVmProtect_3b1db47c95094c78a93e664e6b941938.txt",
-        )
-        files.write("META-INF/AR_KEY.RSX", files.stream("META-INF/AR_KEY.RSA")!!)
-        files.delete("META-INF/AR_KEY.RSA")
         files.write("META-INF/original.apk", files.sourceStream())
+        for (abi in listOf("arm64-v8a", "armeabi-v7a")) {
+            files.copy("resources/tivimate-res/lib/$abi/libsignkill.so", "lib/$abi/libsignkill.so")
+        }
         manifest.edit {
             val application = findByTag("application").firstOrNull()
                 ?: error("manifest has no <application>")
-            application["android:name"] = "ar.tvplayer.tv.TvPlayerApplication"
             application["android:extractNativeLibs"] = "true"
         }
     }
