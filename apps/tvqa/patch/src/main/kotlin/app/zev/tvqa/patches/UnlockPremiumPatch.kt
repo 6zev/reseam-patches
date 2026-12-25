@@ -15,11 +15,11 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         TVQUICKACTIONS("3.8.0", "3.9.0", "3.10.0"),
         TVQUICKACTIONS_DIRECT("3.10.0"),
     )
+    dependsOn(tvQuickActionsIntegrity)
     execute {
         grantPlayLicence()
         runCatching { grantDirectLicence() }
             .onFailure { log.warn("tvQuickActions direct licence gate not present: ${it.message?.lineSequence()?.firstOrNull()}") }
-        disarmNativeEngine()
     }
 }
 
