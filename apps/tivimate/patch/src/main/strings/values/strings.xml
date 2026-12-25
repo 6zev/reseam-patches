@@ -2,5 +2,5 @@
 <resources>
     <string name="unlock_premium">Unlock Premium</string>
     <string name="unlock_premium_runtime">Unlock Premium</string>
-    <string name="unlock_premium_runtime_description">Unlocks TiviMate Premium in the decrypted DexProtector payload at runtime, with an arm64/arm32-compatible signature-killer layer. Works across TiviMate versions without replacing DEX or resources.</string>
+    <string name="unlock_premium_runtime_description">Unlocks TiviMate Premium in the decrypted DexProtector payload at runtime. Requires the Identity Crisis bundle for signature and APK redirection; Java APK-read hooks are skipped on 32-bit devices to avoid black screen.</string>
 </resources>

@@ -1,4 +1,0 @@
-ProtectTime: 2026-10-06 03:00:53
-Function: Apk-VM
-Version: 3.1.54
-Attention: 仅用于个人代码保护，禁止用于非法用途！
