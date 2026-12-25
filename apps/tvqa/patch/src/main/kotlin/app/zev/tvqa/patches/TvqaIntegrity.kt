@@ -31,6 +31,7 @@ val tvQuickActionsIntegrity =
         )
         dependsOn(spoofApkFileAccess)
         execute {
+            disarmNativeSelfClose()
             val nativeStartup =
                 method("nativeStartup") {
                     name("onCreate")
