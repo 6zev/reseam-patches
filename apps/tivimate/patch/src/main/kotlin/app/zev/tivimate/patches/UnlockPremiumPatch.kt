@@ -2,6 +2,7 @@ package app.zev.tivimate.patches
 
 import app.reseam.patch.ExtClass
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -30,6 +31,15 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
 
         applicationConstructor.before { call(IntegrityBootstrap.install) }
         log.info("Integrity: ${applicationConstructor.descriptor} installs libsignkill before dexprotector.")
+
+        val certificateCheck =
+            methods("certificateCheck") {
+                strings("Certificate mismatch. Expecting sha256[")
+                returns("V")
+                paramCount(0)
+            }.single()
+        certificateCheck.alwaysReturn()
+        log.info("Integrity: ${certificateCheck.descriptor} neutralises the Java certificate check.")
 
         dexProtectorLoaded.after { call(Premium.unlock, thisObject) }
         log.info("Premium: unlocks premium in the decrypted DexProtector payload.")
