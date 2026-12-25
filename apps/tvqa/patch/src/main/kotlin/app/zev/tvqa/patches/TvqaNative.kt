@@ -344,29 +344,35 @@ private class Elf(private val d: ByteArray, private val name: String) {
         return count
     }
 
-    fun neutraliseNullMidCall(): Int {
-        if (machine != EM_ARM) return 0
-        val dispatch = symbolValue("Java_p0_e_nativeDispatch") ?: return 0
-        val seg = executable().firstOrNull { dispatch >= it.vaddr && dispatch < it.vaddr + it.size } ?: return 0
+    fun nullMidCallSites(): List<Int> {
+        if (machine != EM_ARM) return emptyList()
+        val dispatch = symbolValue("Java_p0_e_nativeDispatch") ?: return emptyList()
+        val seg = executable().firstOrNull { dispatch >= it.vaddr && dispatch < it.vaddr + it.size } ?: return emptyList()
         val start = offsetOf(dispatch and 1L.inv())
         val stop = minOf(seg.offset.toInt() + seg.size.toInt() - 4, start + 0x100000)
-        var count = 0
+        val sites = mutableListOf<Int>()
         var p = start
         while (p + 0x16 <= stop) {
-            if (u(d, p, 4) == 0xE0C4F8D4L && u(d, p + 0x14, 2) == 0x47F0L) {
-                w(d, p + 0x14, 2, 0x2000L)
-                count++
-            }
+            if (u(d, p, 4) == 0xE0C4F8D4L && u(d, p + 0x14, 2) == 0x47F0L) sites += p + 0x14
             p += 2
         }
-        return count
+        return sites
+    }
+
+    fun neutraliseNullMidCall(): Int {
+        val sites = nullMidCallSites()
+        for (o in sites) w(d, o, 2, 0x2000L)
+        return sites.size
     }
 }
 
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val gadget = elf.returnGadget()
-    val notes = mutableListOf("${elf.neutraliseConstructors(gadget)} ctors -> ret@0x${gadget.toString(16)}")
+    val keepConstructors = elf.nullMidCallSites().isNotEmpty()
+    val notes = mutableListOf(
+        if (keepConstructors) "ctors kept (JNI mid init)" else "${elf.neutraliseConstructors(gadget)} ctors -> ret@0x${gadget.toString(16)}"
+    )
     for (sym in listOf("pthread_mutex_destroy", "dlclose")) {
         for (got in elf.gotSlotsFor(sym)) {
             val stub = elf.pltStubForGot(got) ?: continue
@@ -383,7 +389,9 @@ private fun disarm(data: ByteArray, path: String): String {
         }
         notes += "nativeControl@0x${jni.toString(16)} -> ret"
     }
-    val midCalls = elf.neutraliseNullMidCall()
-    if (midCalls > 0) notes += "$midCalls null-mid CallIntMethod -> movs r0,#0"
+    if (!keepConstructors) {
+        val midCalls = elf.neutraliseNullMidCall()
+        if (midCalls > 0) notes += "$midCalls null-mid CallIntMethod -> movs r0,#0"
+    }
     return notes.joinToString("; ")
 }
