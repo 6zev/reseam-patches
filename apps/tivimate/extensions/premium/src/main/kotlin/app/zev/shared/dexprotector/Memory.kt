@@ -5,60 +5,37 @@ package app.zev.shared.dexprotector
 
 import android.os.Process
 import java.io.File
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /** Native memory access through the platform's libcore.io.Memory. */
 object Memory {
-    private val memory = Class.forName("libcore.io.Memory")
-
-    private val peekInt = memory.getMethod("peekInt", Long::class.java, Boolean::class.java)
-    private val peekLong = memory.getMethod("peekLong", Long::class.java, Boolean::class.java)
-
-    private val pokeInt =
-        memory.getMethod("pokeInt", Long::class.java, Int::class.java, Boolean::class.java)
-    private val pokeLong =
-        memory.getMethod("pokeLong", Long::class.java, Long::class.java, Boolean::class.java)
-
-    private val peekBytes =
-        memory.getMethod(
-            "peekByteArray",
-            Long::class.java,
-            ByteArray::class.java,
-            Int::class.java,
-            Int::class.java,
-        )
-
-    private val pokeBytes =
-        memory.getMethod(
-            "pokeByteArray",
-            Long::class.java,
-            ByteArray::class.java,
-            Int::class.java,
-            Int::class.java,
-        )
+    init {
+        HiddenApiBypass.addHiddenApiExemptions("")
+    }
 
     val pointerSize = if (Process.is64Bit()) 8 else 4
 
-    fun peekInt(address: Long) = peekInt.invoke(null, address, false) as Int
+    fun peekInt(address: Long): Int = libcore.io.Memory.peekInt(address, false)
 
     fun pokeInt(address: Long, value: Int) {
-        pokeInt.invoke(null, address, value, false)
+        libcore.io.Memory.pokeInt(address, value, false)
     }
 
     fun peekPointer(address: Long): Long =
-        if (pointerSize == 8) peekLong.invoke(null, address, false) as Long
+        if (pointerSize == 8) libcore.io.Memory.peekLong(address, false)
         else peekInt(address).toLong() and 0xffffffffL
 
     fun pokePointer(address: Long, value: Long) {
-        if (pointerSize == 8) pokeLong.invoke(null, address, value, false)
+        if (pointerSize == 8) libcore.io.Memory.pokeLong(address, value, false)
         else pokeInt(address, value.toInt())
     }
 
     fun read(address: Long, target: ByteArray, offset: Int = 0, length: Int = target.size) {
-        peekBytes.invoke(null, address, target, offset, length)
+        libcore.io.Memory.peekByteArray(address, target, offset, length)
     }
 
     fun write(address: Long, source: ByteArray) {
-        pokeBytes.invoke(null, address, source, 0, source.size)
+        libcore.io.Memory.pokeByteArray(address, source, 0, source.size)
     }
 }
 

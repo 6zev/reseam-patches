@@ -31,6 +31,14 @@ private const val TAG = "TiviMatePremium"
  */
 @Export
 fun unlock(application: Application) {
+    try {
+        unlockInternal(application)
+    } catch (t: Throwable) {
+        Log.w(TAG, "Premium unlock skipped: ${t.message}", t)
+    }
+}
+
+private fun unlockInternal(application: Application) {
     val start = SystemClock.elapsedRealtime()
 
     val loader = application.javaClass.classLoader!!
