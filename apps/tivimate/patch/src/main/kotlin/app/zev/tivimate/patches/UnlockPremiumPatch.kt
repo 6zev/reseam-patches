@@ -14,7 +14,7 @@ private object Premium : ExtClass("app.zev.tivimate.premium.Premium") {
 }
 
 private object IntegrityBootstrap : ExtClass("app.zev.tivimate.premium.IntegrityBootstrap") {
-    val install by static()
+    val install by static("android.content.Context")
 }
 
 val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
@@ -23,14 +23,14 @@ val unlockPremiumRuntime = patch(TivimatePatchStrings.unlockPremiumRuntime) {
     execute {
         val dexProtectorLoaded =
             methods("dexProtectorLoaded") { strings("dexprotector") }.single()
-        val applicationConstructor =
-            method("applicationConstructor") {
-                name("<init>")
+        val attachBaseContext =
+            method("attachBaseContext") {
+                name("attachBaseContext")
                 inClass(klass(dexProtectorLoaded.owner))
             }
 
-        applicationConstructor.before { call(IntegrityBootstrap.install) }
-        log.info("Integrity: ${applicationConstructor.descriptor} installs libsignkill before dexprotector.")
+        attachBaseContext.before { call(IntegrityBootstrap.install, param(0)) }
+        log.info("Integrity: ${attachBaseContext.descriptor} installs libsignkill before dexprotector.")
 
         val certificateCheck =
             methods("certificateCheck") {
