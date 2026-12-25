@@ -13,6 +13,7 @@ import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.points
+import app.reseam.patch.replace
 import kotlin.io.encoding.Base64
 
 private val spoofApkFileAccess =
@@ -69,5 +70,18 @@ val tvQuickActionsIntegrity =
                 }
             }
             log.info("Server: ADB speed-up mode forced to attached-to-main-process.")
+            val serverCommand =
+                method {
+                    inClass(klass("Ldev/vodik7/tvquickactions/services/AdbLibService;"))
+                    name("j")
+                    returns(Type.String)
+                    params("Ldev/vodik7/tvquickactions/services/AdbLibService;", Type.String)
+                    strings(" app_process ")
+                    strings(".server.Server ")
+                }
+            if (isPresent(serverCommand)) {
+                serverCommand.replace { returnValue(string("")) }
+                log.info("Server: standalone app_process .server.Server launch command disabled.")
+            }
         }
     }
