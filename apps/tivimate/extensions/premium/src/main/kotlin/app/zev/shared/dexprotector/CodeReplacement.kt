@@ -86,7 +86,7 @@ private fun codeItemOf(method: Method): Long {
     error("No live writable code item for ${method.name} at dex offset $offset")
 }
 
-/** The begin_ pointer of every native art::DexFile loaded by [loader]. */
+/** The begin_ and data_begin_ pointers of every native art::DexFile loaded by [loader]. */
 private fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
     val pathList = BaseDexClassLoader::class.java.getDeclaredField("pathList").apply {
         isAccessible = true
@@ -95,17 +95,21 @@ private fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
         isAccessible = true
     }.get(pathList) as Array<*>
 
-    return elements.mapNotNull { element ->
+    return elements.flatMap { element ->
         val dexFile = element?.javaClass?.getDeclaredField("dexFile")?.apply { isAccessible = true }
-            ?.get(element) as? DexFile ?: return@mapNotNull null
+            ?.get(element) as? DexFile ?: return@flatMap emptyList()
         val cookie = DexFile::class.java.getDeclaredField("mCookie").apply {
             isAccessible = true
-        }.get(dexFile) as? LongArray ?: return@mapNotNull null
-        if (cookie.size < 2 || cookie[1] == 0L) return@mapNotNull null
+        }.get(dexFile) as? LongArray ?: return@flatMap emptyList()
+        if (cookie.size < 2 || cookie[1] == 0L) return@flatMap emptyList()
 
-        // art::DexFile's first pointer after the vtable is begin_.
-        val begin = Memory.peekPointer(cookie[1] + Memory.pointerSize)
-        if (maps.any { it.readable && begin in it.start until it.end }) begin else null
+        // art::DexFile's pointer fields after the vtable: begin_, size_, data_begin_, data_size_.
+        listOf(
+            Memory.peekPointer(cookie[1] + Memory.pointerSize),
+            Memory.peekPointer(cookie[1] + 3 * Memory.pointerSize),
+        ).distinct().filter { begin ->
+            maps.any { it.readable && begin in it.start until it.end }
+        }
     }
 }
 
