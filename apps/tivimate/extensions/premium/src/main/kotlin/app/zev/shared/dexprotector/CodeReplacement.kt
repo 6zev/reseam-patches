@@ -8,9 +8,9 @@ package app.zev.shared.dexprotector
 import android.util.Log
 import dalvik.system.BaseDexClassLoader
 import dalvik.system.DexFile
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 import java.lang.reflect.Executable
 import java.lang.reflect.Method
-import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 private const val TAG = "TiviMatePremium"
 
@@ -21,31 +21,26 @@ private const val COMPILE_DONT_BOTHER = 0x02000000
 const val CODE_ITEM_INSTRUCTIONS = 16
 
 /**
- * Copies [replacement]'s instructions into [target]'s live code item.
- *
- * Android 12+ stores a code-item pointer in ArtMethod.data_, but Android 10 and older leave data_
- * as null profiling data, so following that pointer crashes with SIGSEGV on 32-bit Android TV.
- * dex_code_item_offset_ plus the owning art::DexFile's begin_ works on every ART version: the
- * payload is mapped read/write, and the interpreter reads the code item from that address.
+ * Points [target]'s ArtMethod at [replacement]'s code item on Android 12+, where data_ holds the
+ * code item pointer. On Android 10 and older data_ is null profiling data, so the same target is
+ * patched in its live writable DEX code item instead, copying [replacement]'s instructions.
  */
 fun replaceCode(target: Method, replacement: Method) {
     HiddenApiBypass.addHiddenApiExemptions("")
-    val targetArt = artMethod(target)
-    val accessFlags = targetArt + 4
+    val targetData = codeItemField(target)
+    val replacementData = artMethod(replacement) + artMethodSize - 2 * Memory.pointerSize
 
-    check(Memory.peekInt(accessFlags) and 0xffff == target.modifiers and 0xffff) {
-        "Unsupported ArtMethod layout: access flags of ${target.name} not at offset 4"
+    val targetCode = Memory.peekPointer(targetData)
+    if (targetCode != 0L && targetCode != 1L &&
+        argumentRegisters(targetData) == argumentRegisters(replacementData)
+    ) {
+        Memory.pokePointer(targetData, Memory.peekPointer(replacementData))
+        Log.i(TAG, "Patched ArtMethod data_ for ${target.name}")
+        return
     }
 
-    val dataField = targetArt + artMethodSize - 2 * Memory.pointerSize
-    val entryPoint = Memory.peekPointer(dataField + Memory.pointerSize)
-    check(jitCode.none { (start, end) -> entryPoint in start until end }) {
-        "${target.name} is already compiled"
-    }
-
-    val targetItem = codeItemOf(target)
-    val replacementItem = codeItemOf(replacement)
-
+    val targetItem = codeItemOf(target, writable = true)
+    val replacementItem = codeItemOf(replacement, writable = false)
     val targetUnits = Memory.peekInt(targetItem + 12)
     val replacementUnits = Memory.peekInt(replacementItem + 12)
     val units = minOf(targetUnits, replacementUnits)
@@ -53,20 +48,52 @@ fun replaceCode(target: Method, replacement: Method) {
 
     val code = ByteArray(units * 2)
     Memory.read(replacementItem + CODE_ITEM_INSTRUCTIONS, code)
-    Memory.pokeInt(accessFlags, Memory.peekInt(accessFlags) or COMPILE_DONT_BOTHER)
     Memory.write(targetItem + CODE_ITEM_INSTRUCTIONS, code)
     Log.i(TAG, "Patched code item 0x%x (%d units) for %s".format(targetItem, units, target.name))
 }
 
 /** Rewrites bytes inside [target]'s live code item, starting at [CODE_ITEM_INSTRUCTIONS]. */
 fun editCode(target: Method, size: Int, edit: (ByteArray) -> Unit) {
-    val item = codeItemOf(target)
+    val item = codeItemOf(target, writable = true)
     val code = ByteArray(size).also { Memory.read(item + CODE_ITEM_INSTRUCTIONS, it) }
     edit(code)
     Memory.write(item + CODE_ITEM_INSTRUCTIONS, code)
 }
 
-private fun codeItemOf(method: Method): Long {
+/**
+ * The address of [target]'s data_ field, the code item pointer that comes before the entry point at
+ * the end of an ArtMethod. The payload has no compiled code, so the entry point interprets whatever
+ * code item data_ holds; the JIT is kept from compiling the method later.
+ */
+private fun codeItemField(target: Method): Long {
+    val targetMethod = artMethod(target)
+    val accessFlags = targetMethod + 4
+
+    check(Memory.peekInt(accessFlags) and 0xffff == target.modifiers and 0xffff) {
+        "Unsupported ArtMethod layout: access flags of ${target.name} not at offset 4"
+    }
+
+    val dataField = targetMethod + artMethodSize - 2 * Memory.pointerSize
+
+    val entryPoint = Memory.peekPointer(dataField + Memory.pointerSize)
+    check(jitCode.none { (start, end) -> entryPoint in start until end }) {
+        "${target.name} is already compiled"
+    }
+
+    Memory.pokeInt(accessFlags, Memory.peekInt(accessFlags) or COMPILE_DONT_BOTHER)
+    return dataField
+}
+
+private val jitCode by lazy {
+    mappings().filter { "jit-c" in it.name }.map { it.start to it.end }
+}
+
+/** The ins_size of the code item a data_ field points to (its low bit is a flag). */
+private fun argumentRegisters(dataField: Long): Int =
+    Memory.peekInt((Memory.peekPointer(dataField) and 1L.inv()) + 2) and 0xffff
+
+/** Locates [method]'s live code item by ArtMethod.dex_code_item_offset_ and the owning DEX base. */
+internal fun codeItemOf(method: Method, writable: Boolean): Long {
     val offset = Memory.peekInt(artMethod(method) + Memory.pointerSize + 4).toLong() and 0xffffffffL
     check(offset in 0x70 until 0x7fffffff) {
         "Invalid dex_code_item_offset_ $offset for ${method.name}"
@@ -75,15 +102,18 @@ private fun codeItemOf(method: Method): Long {
     val maps = mappings()
     for (begin in dexBegins(method.declaringClass.classLoader, maps)) {
         val item = begin + offset
-        if (maps.none { it.writable && item + CODE_ITEM_INSTRUCTIONS in it.start until it.end })
-            continue
+        if (maps.none {
+                it.readable && (if (writable) it.writable else true) &&
+                    item + CODE_ITEM_INSTRUCTIONS in it.start until it.end
+            }
+        ) continue
         val registers = Memory.peekInt(item) and 0xffff
         val ins = Memory.peekInt(item + 2) and 0xffff
         val units = Memory.peekInt(item + 12)
         if (registers in 1..64 && ins <= registers && units in 2..4096) return item
     }
 
-    error("No live writable code item for ${method.name} at dex offset $offset")
+    error("No live ${if (writable) "writable " else ""}code item for ${method.name} at dex offset $offset")
 }
 
 /** The begin_ and data_begin_ pointers of every native art::DexFile loaded by [loader]. */
@@ -113,17 +143,13 @@ internal fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
     }
 }
 
-private val jitCode by lazy {
-    mappings().filter { "jit-c" in it.name }.map { it.start to it.end }
-}
-
 private val artMethodField by lazy {
     Executable::class.java.getDeclaredField("artMethod").apply { isAccessible = true }
 }
 
-private fun artMethod(method: Executable): Long = artMethodField.getLong(method)
+internal fun artMethodAddress(method: Executable): Long = artMethodField.getLong(method)
 
-internal fun artMethodAddress(method: Executable): Long = artMethod(method)
+private fun artMethod(method: Executable): Long = artMethodAddress(method)
 
 /** A class's methods are one array of ArtMethods, so neighbours lie one ArtMethod apart. */
 private val artMethodSize by lazy {
