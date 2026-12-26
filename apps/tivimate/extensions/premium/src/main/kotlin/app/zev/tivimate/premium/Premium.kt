@@ -42,14 +42,22 @@ private fun unlockInternal(application: Application) {
     val start = SystemClock.elapsedRealtime()
 
     val loader = application.javaClass.classLoader!!
-    if (!isPayloadLoaded(loader)) return
+    if (!isPayloadLoaded(loader)) {
+        Log.w(TAG, "Payload not loaded yet")
+        return
+    }
 
     val targets = findPremiumTargets(DexBackedDexFile(Opcodes.getDefault(), readPayload(loader)))
+    Log.i(TAG, "Payload read, replacing ${targets.premiumCheck.text()}")
 
     replaceCode(targets.premiumCheck.resolve(loader), replacement("alwaysTrue"))
+    Log.i(TAG, "Replaced ${targets.premiumCheck.text()}")
     replaceCode(targets.alternateLicense.resolve(loader), replacement("alwaysTrue"))
+    Log.i(TAG, "Replaced ${targets.alternateLicense.text()}")
     replaceCode(targets.alternateLicenseState.resolve(loader), replacement("activeState"))
+    Log.i(TAG, "Replaced ${targets.alternateLicenseState.text()}")
     replaceCode(targets.activationRequest.resolve(loader), replacement("skipRequest"))
+    Log.i(TAG, "Replaced ${targets.activationRequest.text()}")
 
     Log.i(
         TAG,
