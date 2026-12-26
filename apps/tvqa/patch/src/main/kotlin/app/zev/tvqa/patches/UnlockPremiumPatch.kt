@@ -36,8 +36,10 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         TVQUICKACTIONS("3.8.0", "3.9.0", "3.10.0"),
         TVQUICKACTIONS_DIRECT("3.10.0"),
     )
-    dependsOn(tvQuickActionsIntegrity)
     execute {
+        disarmNativeEngine()
+        log.info("Native: libd.so/liba.so integrity initializers, JNI control and self-close stubs are disarmed.")
+
         allowAccess.alwaysReturn(true)
         log.info("Pro: ${allowAccess.descriptor} always allows access, so the Play licence check passes.")
 
