@@ -55,34 +55,6 @@ val tvQuickActionsIntegrity =
             log.info(
                 "Startup: ${applicationConstructor.descriptor} prepares original APK access before libd.so loading.",
             )
-            val modeField = field("Ldev/vodik7/tvquickactions/W;", "X", "I")
-            methods {
-                strings("selected_speed_up_modes")
-                inClass(klass("Ldev/vodik7/tvquickactions/W;"))
-            }.points {
-                opcode(Opcode.IPUT)
-                field {
-                    owner("Ldev/vodik7/tvquickactions/W;")
-                    name("X")
-                }
-            }.all.forEach {
-                it.after {
-                    thisObject.set(modeField, int(1))
-                }
-            }
-            log.info("Server: ADB speed-up mode forced to attached-to-main-process.")
-            val serverCommand =
-                method {
-                    inClass(klass("Ldev/vodik7/tvquickactions/services/AdbLibService;"))
-                    name("j")
-                    returns(Type.String)
-                    params("Ldev/vodik7/tvquickactions/services/AdbLibService;", Type.String)
-                    strings(" app_process ")
-                    strings(".server.Server ")
-                }
-            if (isPresent(serverCommand)) {
-                serverCommand.replace { returnValue(string("")) }
-                log.info("Server: standalone app_process .server.Server launch command disabled.")
-            }
+            log.info("Server: ADB speed-up modes left untouched so the detached server can survive.")
         }
     }
