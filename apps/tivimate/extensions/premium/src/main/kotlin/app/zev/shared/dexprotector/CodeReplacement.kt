@@ -5,81 +5,113 @@
 
 package app.zev.shared.dexprotector
 
+import android.util.Log
+import dalvik.system.BaseDexClassLoader
+import dalvik.system.DexFile
 import java.lang.reflect.Executable
 import java.lang.reflect.Method
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
+private const val TAG = "TiviMatePremium"
+
 // ART's runtime flag that keeps the JIT from compiling a method again.
 private const val COMPILE_DONT_BOTHER = 0x02000000
-
-/**
- * Points [target]'s ArtMethod at [replacement]'s code item. The target keeps its class and dex
- * index, so callers that resolve it later still find it. The replacement must take the same
- * arguments and reference nothing, since it runs against the target's dex file.
- */
-fun replaceCode(target: Method, replacement: Method) {
-    val targetData = codeItemField(target)
-    val replacementData = artMethod(replacement) + artMethodSize - 2 * Memory.pointerSize
-
-    check(argumentRegisters(targetData) == argumentRegisters(replacementData)) {
-        "Unsupported ArtMethod layout or arguments: ${target.name} and ${replacement.name} differ"
-    }
-
-    Memory.pokePointer(targetData, Memory.peekPointer(replacementData))
-}
-
-/**
- * Edits [target]'s code item in place. It takes [size] bytes (dexlib2's
- * DexBackedMethodImplementation.size); [edit] changes them, with instructions starting at byte
- * [CODE_ITEM_INSTRUCTIONS]. DexProtector keeps the payload in writable memory, and the code must
- * stay inside the DEX file, where ART expects its catch handlers. The edit must keep every
- * instruction's size and may only reference what the code already does: overwriting instructions
- * with nops or a return fits.
- */
-fun editCode(target: Method, size: Int, edit: (ByteArray) -> Unit) {
-    // The low bit of data_ is a flag, not part of the address.
-    val item = Memory.peekPointer(codeItemField(target)) and 1L.inv()
-    val code = ByteArray(size).also { Memory.read(item, it) }
-    edit(code)
-    Memory.write(item, code)
-}
 
 /** Where a code item's instructions start: after its 16-byte header. */
 const val CODE_ITEM_INSTRUCTIONS = 16
 
 /**
- * The address of [target]'s data_ field, the code item pointer that comes before the entry point at
- * the end of an ArtMethod. The payload has no compiled code, so the entry point interprets whatever
- * code item data_ holds; the JIT is kept from compiling the method later.
+ * Copies [replacement]'s instructions into [target]'s live code item.
+ *
+ * Android 12+ stores a code-item pointer in ArtMethod.data_, but Android 10 and older leave data_
+ * as null profiling data, so following that pointer crashes with SIGSEGV on 32-bit Android TV.
+ * dex_code_item_offset_ plus the owning art::DexFile's begin_ works on every ART version: the
+ * payload is mapped read/write, and the interpreter reads the code item from that address.
  */
-private fun codeItemField(target: Method): Long {
+fun replaceCode(target: Method, replacement: Method) {
     HiddenApiBypass.addHiddenApiExemptions("")
-    val targetMethod = artMethod(target)
-    val accessFlags = targetMethod + 4
+    val targetArt = artMethod(target)
+    val accessFlags = targetArt + 4
 
     check(Memory.peekInt(accessFlags) and 0xffff == target.modifiers and 0xffff) {
         "Unsupported ArtMethod layout: access flags of ${target.name} not at offset 4"
     }
 
-    val dataField = targetMethod + artMethodSize - 2 * Memory.pointerSize
-
-    // JIT-compiled code would not read data_ again.
+    val dataField = targetArt + artMethodSize - 2 * Memory.pointerSize
     val entryPoint = Memory.peekPointer(dataField + Memory.pointerSize)
     check(jitCode.none { (start, end) -> entryPoint in start until end }) {
         "${target.name} is already compiled"
     }
 
+    val targetItem = codeItemOf(target)
+    val replacementItem = codeItemOf(replacement)
+
+    val targetUnits = Memory.peekInt(targetItem + 12)
+    val replacementUnits = Memory.peekInt(replacementItem + 12)
+    val units = minOf(targetUnits, replacementUnits)
+    check(units >= 2) { "${replacement.name} has no return instruction" }
+
+    val code = ByteArray(units * 2)
+    Memory.read(replacementItem + CODE_ITEM_INSTRUCTIONS, code)
     Memory.pokeInt(accessFlags, Memory.peekInt(accessFlags) or COMPILE_DONT_BOTHER)
-    return dataField
+    Memory.write(targetItem + CODE_ITEM_INSTRUCTIONS, code)
+    Log.i(TAG, "Patched code item 0x%x (%d units) for %s".format(targetItem, units, target.name))
+}
+
+/** Rewrites bytes inside [target]'s live code item, starting at [CODE_ITEM_INSTRUCTIONS]. */
+fun editCode(target: Method, size: Int, edit: (ByteArray) -> Unit) {
+    val item = codeItemOf(target)
+    val code = ByteArray(size).also { Memory.read(item + CODE_ITEM_INSTRUCTIONS, it) }
+    edit(code)
+    Memory.write(item + CODE_ITEM_INSTRUCTIONS, code)
+}
+
+private fun codeItemOf(method: Method): Long {
+    val offset = Memory.peekInt(artMethod(method) + Memory.pointerSize + 4).toLong() and 0xffffffffL
+    check(offset in 0x70 until 0x7fffffff) {
+        "Invalid dex_code_item_offset_ $offset for ${method.name}"
+    }
+
+    val maps = mappings()
+    for (begin in dexBegins(method.declaringClass.classLoader, maps)) {
+        val item = begin + offset
+        if (maps.none { it.writable && item + CODE_ITEM_INSTRUCTIONS in it.start until it.end })
+            continue
+        val registers = Memory.peekInt(item) and 0xffff
+        val ins = Memory.peekInt(item + 2) and 0xffff
+        val units = Memory.peekInt(item + 12)
+        if (registers in 1..64 && ins <= registers && units in 2..4096) return item
+    }
+
+    error("No live writable code item for ${method.name} at dex offset $offset")
+}
+
+/** The begin_ pointer of every native art::DexFile loaded by [loader]. */
+private fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
+    val pathList = BaseDexClassLoader::class.java.getDeclaredField("pathList").apply {
+        isAccessible = true
+    }.get(loader) ?: return emptyList()
+    val elements = pathList.javaClass.getDeclaredField("dexElements").apply {
+        isAccessible = true
+    }.get(pathList) as Array<*>
+
+    return elements.mapNotNull { element ->
+        val dexFile = element?.javaClass?.getDeclaredField("dexFile")?.apply { isAccessible = true }
+            ?.get(element) as? DexFile ?: return@mapNotNull null
+        val cookie = DexFile::class.java.getDeclaredField("mCookie").apply {
+            isAccessible = true
+        }.get(dexFile) as? LongArray ?: return@mapNotNull null
+        if (cookie.size < 2 || cookie[1] == 0L) return@mapNotNull null
+
+        // art::DexFile's first pointer after the vtable is begin_.
+        val begin = Memory.peekPointer(cookie[1] + Memory.pointerSize)
+        if (maps.any { it.readable && begin in it.start until it.end }) begin else null
+    }
 }
 
 private val jitCode by lazy {
     mappings().filter { "jit-c" in it.name }.map { it.start to it.end }
 }
-
-/** The ins_size of the code item a data_ field points to (its low bit is a flag). */
-private fun argumentRegisters(dataField: Long): Int =
-    Memory.peekInt((Memory.peekPointer(dataField) and 1L.inv()) + 2) and 0xffff
 
 private val artMethodField by lazy {
     Executable::class.java.getDeclaredField("artMethod").apply { isAccessible = true }

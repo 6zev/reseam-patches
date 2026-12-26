@@ -39,7 +39,13 @@ object Memory {
     }
 }
 
-class Mapping(val start: Long, val end: Long, val readable: Boolean, val name: String)
+class Mapping(
+    val start: Long,
+    val end: Long,
+    val readable: Boolean,
+    val writable: Boolean,
+    val name: String,
+)
 
 /** This process's memory mappings, from /proc/self/maps. */
 fun mappings(): List<Mapping> =
@@ -47,5 +53,5 @@ fun mappings(): List<Mapping> =
         val fields = line.split(Regex(" +"), limit = 6)
         val (start, end) = fields[0].split('-').map { it.toLong(16) }
 
-        Mapping(start, end, fields[1][0] == 'r', fields.getOrElse(5) { "" })
+        Mapping(start, end, fields[1][0] == 'r', fields[1][1] == 'w', fields.getOrElse(5) { "" })
     }
