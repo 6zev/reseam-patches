@@ -89,6 +89,23 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
             }
             log.info("Pro: ${startSignIn.descriptor} shows the active licence instead of signing in.")
         }
+
+        // WorkManager runs its reconciliation pass on every process start, and that pass reads the
+        // work database through a CursorWindow. On this TV's Android 10 build ashmemd denies
+        // /dev/ashmem with EACCES, so the allocation aborts the process ~0.5 s after the activity
+        // starts (logcat: "ashmem_create_region() failed: errno=13", then
+        // "CursorWindowAllocationException ... due to error -13") and the activity manager keeps
+        // restarting the dead service forever. Reconciliation and the cleanup pass only maintain
+        // queued jobs, and no job takes part in the licence flow, so both are skipped.
+        if (isPresent(workDatabaseReconcile)) {
+            workDatabaseReconcile.replace { returnVoid() }
+            log.info("Pro: ${workDatabaseReconcile.descriptor} no longer touches the work database.")
+        }
+
+        if (isPresent(workDatabaseCleanup)) {
+            workDatabaseCleanup.replace { returnVoid() }
+            log.info("Pro: ${workDatabaseCleanup.descriptor} no longer schedules the cleanup pass.")
+        }
     }
 }
 
@@ -170,4 +187,22 @@ private val showActiveLicense =
     method("showActiveLicense") {
         inClass(accountScreen)
         params(activeLicenseConstructor.owner)
+    }
+
+// androidx.work.impl.utils.ForceStopRunnable.a(): the reconciliation pass that queries the work
+// database ("Reconciling jobs"). It is the first thing WorkManager does after the process starts,
+// so it is also the first place that needs a CursorWindow.
+private val workDatabaseReconcile =
+    method("workDatabaseReconcile") {
+        strings("Reconciling jobs")
+        returns(Type.Void)
+        paramCount(0)
+    }
+
+// The same runnable's run(), which logs "Performing cleanup operations." before it calls a().
+private val workDatabaseCleanup =
+    method("workDatabaseCleanup") {
+        strings("Performing cleanup operations.")
+        returns(Type.Void)
+        paramCount(0)
     }
