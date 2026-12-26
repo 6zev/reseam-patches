@@ -11,6 +11,25 @@ import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.replace
 
+/**
+ * Kills every licence gate of tvQuickActions Pro.
+ *
+ * The patched app never asks Play, never asks auth.tvqa.app and never shows the activation wall:
+ *
+ * - the Play flavour is gated by the bundled Google LVL policy. `allowAccess()` is the single
+ *   answer every licence consumer reads, and `LicenseChecker.checkAccess()` short-circuits on it,
+ *   so `return true` reports LICENSED without binding the licensing service at all;
+ * - the direct flavour (`dev.vodik7.tvquickactions.direct`, the APK sold from tvdevinfo) is gated
+ *   by `P3.T`, the direct licence repository. `T.c(Context)` is the wall that `SettingsActivity`
+ *   reads with `instanceof P3.J` (signed-out) to bounce the user into `ActivationActivity` with
+ *   `mode=gate`; `T.b(Context)` is the /v2/license refresh used at startup and by `LicenseWorker`;
+ *   `T.a(Context, String, String, String)` verifies a license token and is what the account screen
+ *   calls. All three now return `P3.F` — the `Active(email, exp, offline)` state — with an expiry of
+ *   `Long.MAX_VALUE`, so no server, no clock and no stored token is consulted anymore.
+ *
+ * The state class is not fabricated: the app's own constructor is invoked, which keeps the sealed
+ * hierarchy, equals/hashCode and the account screen rendering intact.
+ */
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
     compatibleWith(
@@ -27,7 +46,10 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
             log.info("Pro: ${donationPurchased.descriptor} reports every donation as bought.")
         }
 
-        if (!isPresent(refreshDirectLicense)) return@execute
+        if (!isPresent(cachedDirectLicense) && !isPresent(refreshDirectLicense)) {
+            log.info("Pro: no direct licence repository in this build, nothing else to kill.")
+            return@execute
+        }
 
         if (activeLicenseConstructor.proto != "(JLjava/lang/String;Z)V")
             error("Unsupported licence state constructor: ${activeLicenseConstructor.descriptor}")
@@ -41,16 +63,28 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 bool(false),
             )
 
-        for (license in listOf(refreshDirectLicense, cachedDirectLicense)) {
-            license.replace { returnValue(activeLicense()) }
-            log.info("Pro: ${license.descriptor} returns a never-expiring active licence.")
+        if (isPresent(verifyDirectLicense)) {
+            verifyDirectLicense.replace { returnValue(activeLicense()) }
+            log.info("Pro: ${verifyDirectLicense.descriptor} accepts every token as an active licence.")
         }
 
-        startSignIn.replace {
-            thisObject.call(showActiveLicense, activeLicense())
-            returnVoid()
+        if (isPresent(refreshDirectLicense)) {
+            refreshDirectLicense.replace { returnValue(activeLicense()) }
+            log.info("Pro: ${refreshDirectLicense.descriptor} skips the licence server and stays active.")
         }
-        log.info("Pro: ${startSignIn.descriptor} shows the active licence instead of signing in.")
+
+        if (isPresent(cachedDirectLicense)) {
+            cachedDirectLicense.replace { returnValue(activeLicense()) }
+            log.info("Pro: ${cachedDirectLicense.descriptor} never reports a signed-out or failed licence.")
+        }
+
+        if (isPresent(startSignIn)) {
+            startSignIn.replace {
+                thisObject.call(showActiveLicense, activeLicense())
+                returnVoid()
+            }
+            log.info("Pro: ${startSignIn.descriptor} shows the active licence instead of signing in.")
+        }
     }
 }
 
@@ -87,8 +121,20 @@ private val donationPurchased =
         returns(Type.Boolean)
     }
 
+// libs/direct licence repository: T. Every gate lives in this one class.
 private val refreshDirectLicense = method("refreshDirectLicense") { strings("/v2/license") }
 
+// T.a(Context, String, String, String): verifies a license token into a licence state. The device
+// hash suffix is the only string constant unique to this method, and fingerprints match constants
+// exactly, so the whole concatenation literal is used instead of the bare "tvqa-direct-v1" suffix.
+private val verifyDirectLicense =
+    method("verifyDirectLicense") {
+        inClass(klass(refreshDirectLicense.owner))
+        params(Type.Context, Type.String, Type.String, Type.String)
+        strings("|dev.vodik7.tvquickactions.direct|tvqa-direct-v1")
+    }
+
+// T.c(Context): the offline licence state SettingsActivity reads before it opens the gate screen.
 private val cachedDirectLicense =
     method("cachedDirectLicense") {
         inClass(klass(refreshDirectLicense.owner))
