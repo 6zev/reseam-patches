@@ -47,6 +47,8 @@ fun replaceCode(target: Method, replacement: Method) {
     }
 
     Memory.write(targetItem + CODE_ITEM_INSTRUCTIONS, code)
+    val tail = targetUnits * 2 - code.size
+    if (tail > 0) Memory.write(targetItem + CODE_ITEM_INSTRUCTIONS + code.size, ByteArray(tail))
     Log.i(TAG, "Patched code item 0x%x (%d bytes) for %s".format(targetItem, code.size, target.name))
 }
 
