@@ -40,19 +40,25 @@ fun replaceCode(target: Method, replacement: Method) {
     }
 
     val targetItem = codeItemOf(target, writable = true)
-    val replacementItem = codeItemOf(replacement, writable = false)
     val targetUnits = Memory.peekInt(targetItem + 12)
-    val replacementUnits = Memory.peekInt(replacementItem + 12)
-    val units = minOf(targetUnits, replacementUnits)
-    check(units >= 2) { "${replacement.name} has no return instruction" }
+    val code = replacementCode(replacement)
+    check(targetUnits * 2 >= code.size) {
+        "${target.name} has no room for ${replacement.name}"
+    }
 
-    val code = ByteArray(units * 2)
-    Memory.read(replacementItem + CODE_ITEM_INSTRUCTIONS, code)
     Memory.write(targetItem + CODE_ITEM_INSTRUCTIONS, code)
-    Log.i(TAG, "Patched code item 0x%x (%d units) for %s".format(targetItem, units, target.name))
+    Log.i(TAG, "Patched code item 0x%x (%d bytes) for %s".format(targetItem, code.size, target.name))
 }
 
-/** Rewrites bytes inside [target]'s live code item, starting at [CODE_ITEM_INSTRUCTIONS]. */
+/** DEX bytecode for [Replacements] methods; avoids locating the read-only extension DEX in memory. */
+private fun replacementCode(replacement: Method): ByteArray =
+    when (replacement.name) {
+        "alwaysTrue" -> byteArrayOf(0x12, 0x10, 0x0f, 0x00)
+        "activeState" -> byteArrayOf(0x12, 0x20, 0x0f, 0x00)
+        "skipRequest" -> byteArrayOf(0x0e, 0x00)
+        else -> error("No replacement bytecode for ${replacement.name}")
+    }
+
 fun editCode(target: Method, size: Int, edit: (ByteArray) -> Unit) {
     val item = codeItemOf(target, writable = true)
     val code = ByteArray(size).also { Memory.read(item + CODE_ITEM_INSTRUCTIONS, it) }
@@ -94,13 +100,14 @@ private fun argumentRegisters(dataField: Long): Int =
 
 /** Locates [method]'s live code item by ArtMethod.dex_code_item_offset_ and the owning DEX base. */
 internal fun codeItemOf(method: Method, writable: Boolean): Long {
-    val offset = Memory.peekInt(artMethod(method) + Memory.pointerSize + 4).toLong() and 0xffffffffL
+    val offset = Memory.peekInt(artMethod(method) + 8).toLong() and 0xffffffffL
     check(offset in 0x70 until 0x7fffffff) {
         "Invalid dex_code_item_offset_ $offset for ${method.name}"
     }
 
     val maps = mappings()
-    for (begin in dexBegins(method.declaringClass.classLoader, maps)) {
+    val begins = dexBegins(method.declaringClass.classLoader, maps)
+    for (begin in begins) {
         val item = begin + offset
         if (maps.none {
                 it.readable && (if (writable) it.writable else true) &&
@@ -113,6 +120,11 @@ internal fun codeItemOf(method: Method, writable: Boolean): Long {
         if (registers in 1..64 && ins <= registers && units in 2..4096) return item
     }
 
+    Log.e(
+        TAG,
+        "No live ${if (writable) "writable " else ""}code item for ${method.name} at dex offset $offset, " +
+            "begins=${begins.map { "0x%x".format(it) }}",
+    )
     error("No live ${if (writable) "writable " else ""}code item for ${method.name} at dex offset $offset")
 }
 
