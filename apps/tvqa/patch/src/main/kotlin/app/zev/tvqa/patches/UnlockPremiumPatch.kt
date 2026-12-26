@@ -29,6 +29,11 @@ import app.reseam.patch.replace
  *
  * The state class is not fabricated: the app's own constructor is invoked, which keeps the sealed
  * hierarchy, equals/hashCode and the account screen rendering intact.
+ *
+ * The libraries are left untouched on purpose. `liba.so` carries the JNI input engine
+ * (`Java_p0_e_nativeControl` and friends) which is what "Use ADB speed up" and the special device
+ * remapping depend on, and the libraries contain no APK or signature check of their own, so nothing
+ * needs disarming there.
  */
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
@@ -37,9 +42,6 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         TVQUICKACTIONS_DIRECT("3.10.0"),
     )
     execute {
-        disarmNativeEngine()
-        log.info("Native: libd.so/liba.so integrity initializers, JNI control and self-close stubs are disarmed.")
-
         allowAccess.alwaysReturn(true)
         log.info("Pro: ${allowAccess.descriptor} always allows access, so the Play licence check passes.")
 
