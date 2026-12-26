@@ -87,7 +87,7 @@ private fun codeItemOf(method: Method): Long {
 }
 
 /** The begin_ and data_begin_ pointers of every native art::DexFile loaded by [loader]. */
-private fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
+internal fun dexBegins(loader: ClassLoader, maps: List<Mapping>): List<Long> {
     val pathList = BaseDexClassLoader::class.java.getDeclaredField("pathList").apply {
         isAccessible = true
     }.get(loader) ?: return emptyList()
@@ -122,6 +122,8 @@ private val artMethodField by lazy {
 }
 
 private fun artMethod(method: Executable): Long = artMethodField.getLong(method)
+
+internal fun artMethodAddress(method: Executable): Long = artMethod(method)
 
 /** A class's methods are one array of ArtMethods, so neighbours lie one ArtMethod apart. */
 private val artMethodSize by lazy {
