@@ -11,34 +11,45 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.replace
 
-private const val APP_SUPER = "Ll/\u1a7b\u1a76\u06eb;"
-private const val DIALOG_A = "Ll/\u06e8\u06e1;"
-private const val DIALOG_B = "Ll/\u073d\u06ec\u06eb;"
 private const val MAIN_ACTIVITY = "Lbin/mt/plus/Main;"
-private const val SUBTITLE = "Ll/\u06e4\u1a77\u06e2;"
 private const val SUBTITLE_TEXT = "\u05a8"
 private const val SUBTITLE_RES = "\u05ab"
-private const val IS_VIP_CLASS = "Ll/\u06e7\u073a\u06e2;"
-private const val IS_VIP_NAME = "\u0730"
-private const val IS_VIP_RETURN = "Z"
-private const val LIBMTHOOK = "resources/lib/arm64-v8a/libmthook.so"
+private const val LIBMTHOOK_PATH = "lib/arm64-v8a/libmthook.so"
+private const val LIBMTHOOK_ASSET = "resources/$LIBMTHOOK_PATH"
+private const val LIBMTHOOK_XOR_OFFSET = 12864
+private const val LIBMTHOOK_XOR_KEY = 0x5a
 private const val ACC_PUBLIC_STATIC = 0x0009
-private const val ACC_PUBLIC_STATIC_NATIVE = ACC_PUBLIC_STATIC or 0x0100
+private const val ACC_NATIVE = 0x0100
+private const val ACC_PUBLIC_STATIC_NATIVE = ACC_PUBLIC_STATIC or ACC_NATIVE
 
 val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
     description(MtManagerPatchStrings.unlockVipDescription)
-    compatibleWith(MT_MANAGER("2.26.11"))
+    compatibleWith(MT_MANAGER)
     execute {
+        val appSuper = klass("appSuper") {
+            extends("android.app.Application")
+            strings("mtprotect")
+        }
+        val appSuperDescriptor = appSuper.descriptor
+        val xorName = appSuperDescriptor
+            .removePrefix("L")
+            .removeSuffix(";")
+            .toByteArray(Charsets.UTF_8)
+        check(xorName.size <= 10) { "MT Manager: APP_SUPER class name too long for libmthook: $appSuperDescriptor" }
+
         files.components().map(files::component).forEach { apk ->
-            apk.copyStored(LIBMTHOOK, "lib/arm64-v8a/libmthook.so")
+            apk.copyStored(LIBMTHOOK_ASSET, LIBMTHOOK_PATH)
+            val bytes = apk.read(LIBMTHOOK_PATH) ?: error("MT Manager: cannot read $LIBMTHOOK_PATH")
+            for (i in 0 until 10) {
+                val value = if (i < xorName.size) xorName[i].toInt() and 0xFF else 0
+                bytes[LIBMTHOOK_XOR_OFFSET + i] = (value xor LIBMTHOOK_XOR_KEY).toByte()
+            }
+            apk.writeStored(LIBMTHOOK_PATH, bytes)
             apk.list()
                 .filter { it.startsWith("lib/") && !it.startsWith("lib/arm64-v8a/") }
                 .forEach(apk::delete)
         }
 
-        val appSuper = klass(APP_SUPER) {
-            strings("mtprotect")
-        }
         val dlg = appSuper.addMethod("dlg", "(I)V", ACC_PUBLIC_STATIC_NATIVE) {
             returnVoid()
         }
@@ -58,55 +69,82 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
                 callStatic("java.lang.System", "loadLibrary", "(Ljava/lang/String;)V", string("mthook"))
             }
 
-        fun bridge(owner: String, name: String, event: Int) {
+        val dialogA = klass("dialogA") {
+            extends("android.app.Dialog")
+            strings("onBackInvokedDispatcher")
+        }
+        val dialogB = klass("dialogB") {
+            extends("android.app.Dialog")
+            strings("Invalid cover bitmap")
+        }
+        val mainActivity = klass(MAIN_ACTIVITY)
+
+        fun bridge(owner: app.reseam.patch.ClassTarget, name: String, event: Int) {
             method(name) {
                 name(name)
-                inClass(klass(owner))
+                inClass(owner)
                 paramCount(0)
             }.before {
-                callStatic(APP_SUPER, dlg.name, "(I)V", int(event))
+                callStatic(appSuperDescriptor, dlg.name, "(I)V", int(event))
             }
         }
 
-        bridge(DIALOG_A, "onStart", 1)
-        bridge(DIALOG_A, "onStop", -1)
-        bridge(DIALOG_B, "onStart", 1)
-        bridge(DIALOG_B, "dismiss", -1)
-        bridge(MAIN_ACTIVITY, "onResume", 0)
+        bridge(dialogA, "onStart", 1)
+        bridge(dialogA, "onStop", -1)
+        bridge(dialogB, "onStart", 1)
+        bridge(dialogB, "dismiss", -1)
+        bridge(mainActivity, "onResume", 0)
 
-        val isVip = method(IS_VIP_NAME) {
-            name(IS_VIP_NAME)
-            inClass(klass(IS_VIP_CLASS))
-            returns(IS_VIP_RETURN)
+        val vipChooser = method("vipChooser") {
+            inClass(klass("vipChooserClass") { strings("FTPS (VIP)") })
+            strings("FTPS (VIP)")
+        }
+        val isVip = method("isVip") {
+            calledBy(vipChooser)
+            returns("Z")
             paramCount(0)
+            flags(ACC_PUBLIC_STATIC or ACC_NATIVE)
         }
         isVip.replace {
             returnTrue()
         }
 
-        val subtitleGetter = method(SUBTITLE_RES) {
-            name(SUBTITLE_RES)
-            inClass(klass(SUBTITLE))
-            returns("Ljava/lang/String;")
-            paramCount(0)
-        }
-        subtitleGetter.point("subtitleResource") {
-            field {
-                owner(SUBTITLE)
+        var subtitleHooked = false
+        if (manifest.versionName == "2.26.11") {
+            val subtitleClass = "Ll/\u06e4\u1a77\u06e2;"
+            val legacySubtitleGetter = method("legacySubtitleGetter") {
                 name(SUBTITLE_RES)
-                type("I")
+                inClass(klass(subtitleClass))
+                returns("Ljava/lang/String;")
+                paramCount(0)
             }
-            opcode(Opcode.IGET)
-        }.captureAs("subtitleRes", "I").after {
-            whenEqual(capture("subtitleRes"), int(-1)) {
-                returnValue(thisObject.field(app.reseam.patch.types.FieldRef(SUBTITLE, SUBTITLE_TEXT, "Ljava/lang/String;")))
+            legacySubtitleGetter.point("subtitleResource") {
+                field {
+                    owner(subtitleClass)
+                    name(SUBTITLE_RES)
+                    type("I")
+                }
+                opcode(Opcode.IGET)
+            }.captureAs("subtitleRes", "I").after {
+                whenEqual(capture("subtitleRes"), int(-1)) {
+                    returnValue(
+                        thisObject.field(
+                            app.reseam.patch.types.FieldRef(
+                                subtitleClass,
+                                SUBTITLE_TEXT,
+                                "Ljava/lang/String;",
+                            ),
+                        ),
+                    )
+                }
             }
+            subtitleHooked = true
         }
 
         log.info(
-            "Pro: libmthook ArtMethod signature bridge loaded, native dlg(I)V added, " +
-                "${isVip.descriptor} forced true, and ${subtitleGetter.descriptor} " +
-                "returns subtitle text when resource id is -1.",
+            "Pro: libmthook ArtMethod signature bridge patched for $appSuperDescriptor, " +
+                "native dlg(I)V added, ${isVip.descriptor} forced true, " +
+                "5 dialog/Main bridges installed, subtitle hook=$subtitleHooked.",
         )
     }
 }
