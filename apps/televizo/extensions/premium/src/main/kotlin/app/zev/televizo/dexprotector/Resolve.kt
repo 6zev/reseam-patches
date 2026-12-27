@@ -3,7 +3,7 @@
 
 @file:Suppress("unused")
 
-package app.zev.ottplay.dexprotector
+package app.zev.televizo.dexprotector
 
 import java.lang.invoke.MethodType
 import java.lang.reflect.Method

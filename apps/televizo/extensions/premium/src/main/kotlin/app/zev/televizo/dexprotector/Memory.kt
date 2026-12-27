@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 MadKarma <me@madkarma.top>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package app.zev.ottplay.dexprotector
+package app.zev.televizo.dexprotector
 
 import android.os.Process
-import app.zev.ottplay.hiddenapibypass.HiddenApiBypass
+import app.zev.televizo.hiddenapibypass.HiddenApiBypass
 import java.io.File
 import java.lang.reflect.Method
 

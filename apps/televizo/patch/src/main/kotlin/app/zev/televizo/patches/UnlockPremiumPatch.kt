@@ -1,4 +1,4 @@
-package app.zev.ottplay.patches
+package app.zev.televizo.patches
 
 import app.reseam.patch.ExtClass
 import app.reseam.patch.Type
@@ -11,13 +11,13 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import kotlin.io.encoding.Base64
 
-private object Premium : ExtClass("app.zev.ottplay.premium.Premium") {
+private object Premium : ExtClass("app.zev.televizo.premium.Premium") {
     val unlock by static(Type.Application)
 }
 
-val unlockPremium = patch(OttplayPatchStrings.unlockPremium) {
-    description(OttplayPatchStrings.unlockPremiumDescription)
-    compatibleWith(OTTPLAY("1.9.9.22-g"))
+val unlockPremium = patch(TelevizoPatchStrings.unlockPremium) {
+    description(TelevizoPatchStrings.unlockPremiumDescription)
+    compatibleWith(TELEVIZO("1.9.9.22-g"))
     dependsOn(spoofApkFileAccess)
     execute {
         val packageName = manifest.packageName ?: error("Application package is missing")

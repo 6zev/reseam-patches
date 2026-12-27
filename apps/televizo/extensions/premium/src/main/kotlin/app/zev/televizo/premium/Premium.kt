@@ -4,18 +4,18 @@
 @file:JvmName("Premium")
 @file:Suppress("unused")
 
-package app.zev.ottplay.premium
+package app.zev.televizo.premium
 
 import android.app.Application
 import android.os.SystemClock
 import android.util.Log
 import app.reseam.runtime.Export
-import app.zev.ottplay.dexprotector.replaceCode
-import app.zev.ottplay.dexprotector.resolveMethod
+import app.zev.televizo.dexprotector.replaceCode
+import app.zev.televizo.dexprotector.resolveMethod
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-private const val TAG = "OttPlayPremium"
+private const val TAG = "TelevizoPremium"
 
 @Export
 fun unlock(application: Application) {

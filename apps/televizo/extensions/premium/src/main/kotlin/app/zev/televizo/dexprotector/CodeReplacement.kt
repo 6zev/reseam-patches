@@ -3,16 +3,16 @@
 
 @file:Suppress("unused")
 
-package app.zev.ottplay.dexprotector
+package app.zev.televizo.dexprotector
 
 import android.util.Log
-import app.zev.ottplay.hiddenapibypass.HiddenApiBypass
+import app.zev.televizo.hiddenapibypass.HiddenApiBypass
 import dalvik.system.BaseDexClassLoader
 import dalvik.system.DexFile
 import java.lang.reflect.Executable
 import java.lang.reflect.Method
 
-private const val TAG = "OttPlayPremium"
+private const val TAG = "TelevizoPremium"
 
 private const val COMPILE_DONT_BOTHER = 0x02000000
 

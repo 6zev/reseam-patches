@@ -1,4 +1,4 @@
-package app.zev.ottplay.patches
+package app.zev.televizo.patches
 
 import app.reseam.patch.ExtClass
 import app.reseam.patch.ExternalPatch
