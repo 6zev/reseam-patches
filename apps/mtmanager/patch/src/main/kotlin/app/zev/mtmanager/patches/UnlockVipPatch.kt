@@ -1,5 +1,7 @@
 package app.zev.mtmanager.patches
 
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.Target
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
@@ -9,7 +11,6 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
-import app.reseam.patch.replace
 
 private const val MAIN_ACTIVITY = "Lbin/mt/plus/Main;"
 private const val SUBTITLE_TEXT = "\u05a8"
@@ -105,19 +106,21 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
             paramCount(0)
             flags(ACC_PUBLIC_STATIC or ACC_NATIVE)
         }
-        isVip.replace {
-            returnTrue()
+        vipChooser.point("isVipResult") {
+            resultOf("Z")
+        }.captureAs("vipUnlocked", "Z").after {
+            capture("vipUnlocked").assign(bool(true))
         }
 
         var subtitleHooked = false
-        if (manifest.versionName == "2.26.11") {
-            val subtitleClass = "Ll/\u06e4\u1a77\u06e2;"
-            val legacySubtitleGetter = method("legacySubtitleGetter") {
-                name(SUBTITLE_RES)
-                inClass(klass(subtitleClass))
-                returns("Ljava/lang/String;")
-                paramCount(0)
-            }
+        val subtitleClass = "Ll/\u06e4\u1a77\u06e2;"
+        val legacySubtitleGetter = method("legacySubtitleGetter") {
+            name(SUBTITLE_RES)
+            inClass(klass(subtitleClass))
+            returns("Ljava/lang/String;")
+            paramCount(0)
+        }
+        if (isPresent(legacySubtitleGetter)) {
             legacySubtitleGetter.point("subtitleResource") {
                 field {
                     owner(subtitleClass)
@@ -143,8 +146,23 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
 
         log.info(
             "Pro: libmthook ArtMethod signature bridge patched for $appSuperDescriptor, " +
-                "native dlg(I)V added, ${isVip.descriptor} forced true, " +
+                "native dlg(I)V added, ${isVip.descriptor} call-site forced true, " +
                 "5 dialog/Main bridges installed, subtitle hook=$subtitleHooked.",
         )
     }
 }
+
+private fun PatchRuntime.isPresent(target: Target<*>): Boolean =
+    try {
+        explain(target)
+        true
+    } catch (e: IllegalStateException) {
+        val message = e.message.orEmpty()
+        if (
+            !message.startsWith("No method matched '") &&
+                !message.startsWith("No class matched '") &&
+                !message.startsWith("Class not found: ")
+        )
+            throw e
+        false
+    }
