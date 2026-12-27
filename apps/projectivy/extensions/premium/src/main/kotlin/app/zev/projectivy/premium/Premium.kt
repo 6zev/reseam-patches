@@ -62,7 +62,7 @@ private fun installInternal(application: Application, billingClass: String) {
 
     setTrue(graceFlow, application, "grace")
     setTrue(billingFlow, null, "billing")
-    forceLicense(loader)
+    runCatching { forceLicense(loader) }.onFailure { Log.w(TAG, "Could not activate license state", it) }
     Log.i(
         TAG,
         "Premium states seeded: grace=%s(%s) billing=%s(%s)".format(
@@ -108,9 +108,13 @@ private fun flow(owner: Class<*>, name: String, instance: Any?, static: Boolean)
         val field = owner.getDeclaredField(name)
         check(Modifier.isStatic(field.modifiers) == static) { "$name is not ${if (static) "static" else "instance"}" }
         field.isAccessible = true
-        field.type.getDeclaredMethod("j", Any::class.java, Any::class.java)
-        field.type.getDeclaredMethod("g")
-        val current = runCatching { field.get(instance) }.getOrNull()
+        val state = field.get(instance)
+        check(state != null) { "$name is null" }
+        val setter = state.javaClass.getDeclaredMethod("j", Any::class.java, Any::class.java)
+        val getter = state.javaClass.getDeclaredMethod("g")
+        setter.isAccessible = true
+        getter.isAccessible = true
+        val current = getter.invoke(state)
         check(current == null || current is Boolean) { "$name holds $current" }
         field
     }.onFailure { Log.w(TAG, "Could not resolve $name on ${owner.name}", it) }.getOrNull()
@@ -127,7 +131,7 @@ private fun setTrue(flow: Field?, instance: Any?, label: String? = null) {
 private fun forceLicense(loader: ClassLoader) {
     val owner = Class.forName("lh2", true, loader)
     val instance = owner.getDeclaredField("o").get(null)
-    val activate = owner.getDeclaredMethod(
+    val activate = owner.getMethod(
         "c",
         Boolean::class.javaPrimitiveType,
         Class.forName("ci2", false, loader),
