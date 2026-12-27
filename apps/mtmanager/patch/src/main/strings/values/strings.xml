@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_vip">Unlock VIP</string>
+    <string name="unlock_vip_description">Unlocks MT Manager VIP features on 2.26.11 arm64 builds. Loads the ArtMethod-based libmthook certificate bridge ahead of libmtprotect, bridges dialog lifecycle into native dlg(int), forces the native isVip() gate to true across all call sites, and restores account-status subtitle text when its resource id is -1.</string>
+</resources>
