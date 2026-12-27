@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_premium">Unlock Premium</string>
+    <string name="unlock_premium_description">Unlocks Televizo Premium in the decrypted DexProtector payload at runtime via ArtMethod replacement. Requires the Identity Crisis bundle for signature and APK redirection.</string>
+    <string name="unlock_premium_runtime">Unlock Premium</string>
+    <string name="unlock_premium_runtime_description">Unlocks Televizo Premium in the decrypted DexProtector payload at runtime via ArtMethod replacement. Requires the Identity Crisis bundle for signature and APK redirection.</string>
+</resources>
