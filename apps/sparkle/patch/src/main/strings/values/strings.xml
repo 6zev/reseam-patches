@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unlock_plus">Unlock Plus</string>
+    <string name="unlock_plus_description">Unlocks SparkleTV Plus on 2.4.0 via ArtMethod: forces the native purchase signature check and feature mask at runtime, and seeds a Plus entitlement before the app starts.</string>
+</resources>
