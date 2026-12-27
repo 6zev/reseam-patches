@@ -17,6 +17,7 @@ private const val SUBTITLE_TEXT = "\u05a8"
 private const val SUBTITLE_RES = "\u05ab"
 private const val LIBMTHOOK_PATH = "lib/arm64-v8a/libmthook.so"
 private const val LIBMTHOOK_ASSET = "resources/$LIBMTHOOK_PATH"
+private const val LIBMTPROTECT_PATH = "lib/arm64-v8a/libmtprotect.so"
 private const val LIBMTHOOK_XOR_OFFSET = 12864
 private const val LIBMTHOOK_XOR_KEY = 0x5a
 private const val ACC_PUBLIC_STATIC = 0x0009
@@ -46,9 +47,15 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
                 bytes[LIBMTHOOK_XOR_OFFSET + i] = (value xor LIBMTHOOK_XOR_KEY).toByte()
             }
             apk.writeStored(LIBMTHOOK_PATH, bytes)
+            val mtprotect = apk.read(LIBMTPROTECT_PATH)
+                ?: error("MT Manager: cannot read $LIBMTPROTECT_PATH")
+            val bridge = runCatching { forceNativeRegistration(mtprotect) }
+                .getOrElse { "trampoline unavailable: ${it.message}" }
+            apk.writeStored(LIBMTPROTECT_PATH, mtprotect)
             apk.list()
                 .filter { it.startsWith("lib/") && !it.startsWith("lib/arm64-v8a/") }
                 .forEach(apk::delete)
+            log.info("Pro: libmtprotect $bridge")
         }
 
         val dlg = appSuper.addMethod("dlg", "(I)V", ACC_PUBLIC_STATIC_NATIVE) {
