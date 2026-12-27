@@ -10,7 +10,7 @@ import app.reseam.patch.patch
 
 private object PlusRuntime : ExtClass("app.zev.sparkle.plus.Plus") {
     val install by static(Type.Application)
-    val seed by static(Type.Object)
+    val seed by static(Type.Object, Type.Object)
 }
 
 val unlockPlus = patch(SparklePatchStrings.unlockPlus) {
@@ -28,20 +28,22 @@ val unlockPlus = patch(SparklePatchStrings.unlockPlus) {
             call(PlusRuntime.install, thisObject)
         }
 
-        val purchaseManagerConstructor =
-            method("purchaseManagerConstructor") {
-                name("<init>")
-                inClass(klass("Llh/f;"))
+        val purchaseUpdate =
+            method("purchaseUpdate") {
                 returns(Type.Void)
-                paramCount(0)
+                params(Type.Int, Type.List, Type.Boolean)
+                calls {
+                    owner("Lse/hedekonsult/utils/LibUtils;")
+                    name("h")
+                }
             }
-        purchaseManagerConstructor.after {
-            call(PlusRuntime.seed, thisObject)
+        purchaseUpdate.before {
+            call(PlusRuntime.seed, thisObject, param(1))
         }
 
         log.info(
             "Plus: ArtMethod install hooked in ${applicationCreate.owner}->onCreate; " +
-                "entitlement seed hooked in ${purchaseManagerConstructor.owner}-><init>.",
+                "purchase seed hooked in ${purchaseUpdate.owner}->${purchaseUpdate.name}.",
         )
     }
 }

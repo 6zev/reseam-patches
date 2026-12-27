@@ -34,9 +34,9 @@ fun install(application: Application) {
 }
 
 @Export
-fun seed(manager: Any) {
+fun seed(manager: Any, purchases: Any?) {
     try {
-        seedInternal(manager)
+        seedInternal(manager, purchases)
     } catch (t: Throwable) {
         Log.e(TAG, "Plus entitlement seed failed", t)
     }
@@ -71,19 +71,28 @@ private fun installInternal(application: Application) {
     )
 }
 
-private fun seedInternal(manager: Any) {
+private fun seedInternal(manager: Any, purchases: Any?) {
     val cls = manager.javaClass
-    val purchases =
-        cls.getDeclaredField("i").apply { isAccessible = true }.get(manager) as MutableList<Any>
-    if (purchases.isEmpty()) {
-        val purchaseClass =
-            Class.forName("com.android.billingclient.api.Purchase", true, cls.classLoader)
-        val constructor =
-            purchaseClass.getDeclaredConstructor(String::class.java, String::class.java)
-        purchases.add(constructor.newInstance(PURCHASE_JSON, "reseam"))
+    val purchase = syntheticPurchase(cls.classLoader)
+    if (purchases is MutableList<*>) {
+        runCatching { addIfMissing(purchases as MutableList<Any>, purchase) }
     }
-    cls.getDeclaredField("j").apply { isAccessible = true }.setInt(manager, -1)
-    Log.i(TAG, "Seeded Plus entitlement: %d active purchases, mask=-1".format(purchases.size))
+    val active =
+        cls.declaredFields.firstOrNull {
+            !Modifier.isStatic(it.modifiers) && MutableList::class.java.isAssignableFrom(it.type)
+        }?.apply { isAccessible = true }?.get(manager) as? MutableList<Any>
+    if (active != null) addIfMissing(active, purchase)
+    Log.i(TAG, "Seeded Plus purchase in %s: %d active".format(cls.name, active?.size ?: -1))
+}
+
+private fun syntheticPurchase(loader: ClassLoader?): Any {
+    val purchaseClass = Class.forName("com.android.billingclient.api.Purchase", true, loader)
+    val constructor = purchaseClass.getDeclaredConstructor(String::class.java, String::class.java)
+    return constructor.newInstance(PURCHASE_JSON, "reseam")
+}
+
+private fun addIfMissing(list: MutableList<Any>, purchase: Any) {
+    if (list.none { it.javaClass == purchase.javaClass }) list.add(purchase)
 }
 
 private object Replacements {
