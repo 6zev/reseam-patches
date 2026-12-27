@@ -1,6 +1,9 @@
 package app.zev.keymapper.patches
 
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.Target
 import app.reseam.patch.Type
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.enumConstant
@@ -87,6 +90,41 @@ val unlockPremium = patch(KeymapperPatchStrings.unlockPremium) {
             returnValue(callStatic("java.lang.Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", bool(true)))
         }
 
+        val revenueCatPurchasing = klass("revenueCatPurchasingManager") {
+            strings("goog_dctxGEarLcMxLQElyvkZgWeHMbU")
+        }
+        if (isPresent(revenueCatPurchasing)) {
+            val isEntitlementActive = method("isEntitlementActive") {
+                inClass(revenueCatPurchasing)
+                name("o")
+                returns(Type.Boolean)
+                paramCount(2)
+            }
+            isEntitlementActive.alwaysReturn(true)
+
+            val hasEntitlement = method("hasEntitlement") {
+                inClass(revenueCatPurchasing)
+                name("b")
+                returns(Type.Object)
+                paramCount(2)
+            }
+            check(bytecode.findClass("Lu66;") != null) { "RevenueCat Success class Lu66; is missing" }
+            hasEntitlement.replace {
+                returnValue(
+                    newInstance(
+                        "Lu66;",
+                        "(Ljava/lang/Object;)V",
+                        callStatic("java.lang.Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", bool(true)),
+                    ),
+                )
+            }
+
+            log.info(
+                "Pro: ${isEntitlementActive.descriptor} activates all RevenueCat entitlements; " +
+                    "${hasEntitlement.descriptor} reports every entitlement as purchased without contacting RevenueCat.",
+            )
+        }
+
         log.info(
             "Pro: ${assistantBranch.method.descriptor} and ${floatingButtonsBranch.method.descriptor} " +
                 "bypass Assistant trigger and Floating buttons entitlement checks; " +
@@ -95,3 +133,18 @@ val unlockPremium = patch(KeymapperPatchStrings.unlockPremium) {
         )
     }
 }
+
+private fun PatchRuntime.isPresent(target: Target<*>): Boolean =
+    try {
+        explain(target)
+        true
+    } catch (e: IllegalStateException) {
+        val message = e.message.orEmpty()
+        if (
+            !message.startsWith("No method matched '") &&
+                !message.startsWith("No class matched '") &&
+                !message.startsWith("Class not found: ")
+        )
+            throw e
+        false
+    }
