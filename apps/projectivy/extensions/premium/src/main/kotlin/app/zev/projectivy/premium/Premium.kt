@@ -20,6 +20,7 @@ import java.lang.reflect.Modifier
 private const val TAG = "ProjectivyPremium"
 
 private val TRUE = java.lang.Boolean.TRUE
+private val FALSE = java.lang.Boolean.FALSE
 
 private var graceFlow: Field? = null
 private var billingFlow: Field? = null
@@ -36,7 +37,7 @@ fun install(application: Application, billingClass: String) {
 @Export
 fun keepPremium(application: Any?, unused: Boolean) {
     try {
-        setTrue(graceFlow, application)
+        setState(graceFlow, application, FALSE)
     } catch (t: Throwable) {
         Log.e(TAG, "Could not keep the offline grace state", t)
     }
@@ -45,7 +46,7 @@ fun keepPremium(application: Any?, unused: Boolean) {
 @Export
 fun forceBilling(unused: Boolean) {
     try {
-        setTrue(billingFlow, null)
+        setState(billingFlow, null, TRUE)
     } catch (t: Throwable) {
         Log.e(TAG, "Could not force the billing state", t)
     }
@@ -60,8 +61,8 @@ private fun installInternal(application: Application, billingClass: String) {
     val billing = Class.forName(className(billingClass), true, loader)
     billingFlow = flow(billing, "v", instance = null, static = true)
 
-    setTrue(graceFlow, application, "grace")
-    setTrue(billingFlow, null, "billing")
+    setState(graceFlow, application, FALSE, "grace")
+    setState(billingFlow, null, TRUE, "billing")
     runCatching { forceLicense(loader) }.onFailure { Log.w(TAG, "Could not activate license state", it) }
     Log.i(
         TAG,
@@ -119,12 +120,12 @@ private fun flow(owner: Class<*>, name: String, instance: Any?, static: Boolean)
         field
     }.onFailure { Log.w(TAG, "Could not resolve $name on ${owner.name}", it) }.getOrNull()
 
-private fun setTrue(flow: Field?, instance: Any?, label: String? = null) {
+private fun setState(flow: Field?, instance: Any?, value: Boolean, label: String? = null) {
     val field = flow ?: return
     val state = field.get(instance) ?: return
     val setter = state.javaClass.getDeclaredMethod("j", Any::class.java, Any::class.java)
     setter.isAccessible = true
-    setter.invoke(state, null, TRUE)
+    setter.invoke(state, null, value)
     if (label != null) Log.i(TAG, "Forced $label -> ${readState(flow, instance)}")
 }
 
@@ -182,10 +183,10 @@ private fun replacement(name: String): Method =
 
 private object Replacements {
     @JvmStatic fun keepPremium(application: Any?, unused: Boolean) {
-        setTrue(graceFlow, application)
+        setState(graceFlow, application, FALSE)
     }
 
     @JvmStatic fun forceBilling(unused: Boolean) {
-        setTrue(billingFlow, null)
+        setState(billingFlow, null, TRUE)
     }
 }

@@ -59,8 +59,8 @@ val unlockPremium = patch(ProjectivyPatchStrings.unlockPremium) {
 
         log.info(
             "Pro: ${applicationCreate.descriptor} installs app.zev.projectivy.premium.Premium; " +
-                "${graceExpiry.descriptor} and ${billingStateSet.descriptor} keep both premium " +
-                "StateFlows at TRUE.",
+                "${graceExpiry.descriptor} keeps the grace flag FALSE and " +
+                "${billingStateSet.descriptor} keeps billing at TRUE.",
         )
     }
 }
