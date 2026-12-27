@@ -5,6 +5,7 @@ import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.enumConstant
 import app.reseam.patch.field
+import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
@@ -13,7 +14,7 @@ import app.reseam.patch.replace
 
 val unlockPremium = patch(KeymapperPatchStrings.unlockPremium) {
     description(KeymapperPatchStrings.unlockPremiumDescription)
-    compatibleWith(KEYMAPPER)
+    compatibleWith(KEYMAPPER("4.7.3-foss", "4.7.3"))
     execute {
         val entitlements = klass("entitlementId") {
             enumConstants("ASSISTANT_TRIGGER", "FLOATING_BUTTONS")
