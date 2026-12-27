@@ -1,15 +1,24 @@
 package app.zev.tvqa.patches
 
 import app.reseam.patch.CodeScope
+import app.reseam.patch.ExtClass
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.Target
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn
+import app.reseam.patch.before
 import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
+import app.reseam.patch.point
 import app.reseam.patch.replace
+import app.reseam.patch.types.MethodRef
+
+/** The runtime half of the licence patch, shipped as a dex in the bundle. */
+private object TvqaRuntime : ExtClass("app.zev.tvqa.premium.Premium") {
+    val unlock by static(Type.Application)
+}
 
 /**
  * Kills every licence gate of tvQuickActions Pro.
@@ -30,10 +39,11 @@ import app.reseam.patch.replace
  * The state class is not fabricated: the app's own constructor is invoked, which keeps the sealed
  * hierarchy, equals/hashCode and the account screen rendering intact.
  *
- * The libraries are left untouched on purpose. `liba.so` carries the JNI input engine
- * (`Java_p0_e_nativeControl` and friends) which is what "Use ADB speed up" and the special device
- * remapping depend on, and the libraries contain no APK or signature check of their own, so nothing
- * needs disarming there.
+ * The libraries keep their JNI input engine (`Java_p0_e_nativeControl` and friends, what "Use ADB
+ * speed up" and the special device remapping depend on) but lose their integrity self-destruct:
+ * a re-signed APK makes `liba.so` / `libd.so` take a failure branch that ends the process silently
+ * ~0.4 s after every start, which the activity manager turns into a permanent restart loop. See
+ * [disarmNativeIntegrity] for the two bytes-level edits, neither of which touches a JNI entry.
  */
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
@@ -106,6 +116,34 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
             workDatabaseCleanup.replace { returnVoid() }
             log.info("Pro: ${workDatabaseCleanup.descriptor} no longer schedules the cleanup pass.")
         }
+
+        // Runtime half: on ART 12+ the same three repository entry points are swapped to a dex
+        // that answers with a real P3.F instance built from the app's own constructor, so the
+        // licence state is served by ArtMethod redirection rather than by rewritten bytecode.
+        val loadLibrary =
+            MethodRef("Ljava/lang/System;", "loadLibrary", "(Ljava/lang/String;)V")
+        val applicationStartup =
+            method("applicationStartup") {
+                name("onCreate")
+                returns(Type.Void)
+                params()
+                calls(loadLibrary)
+            }
+        val beforeNativeLibrary =
+            applicationStartup.point("beforeNativeLibrary") {
+                invokeStatic { name("loadLibrary") }
+            }
+        beforeNativeLibrary.before {
+            call(TvqaRuntime.unlock, thisObject)
+        }
+        log.info(
+            "ArtMethod: app.zev.tvqa.premium.Premium runs at the start of " +
+                "${applicationStartup.descriptor} " +
+                "and swaps the licence entry points where ART exposes a data_ code pointer.",
+        )
+
+        disarmNativeIntegrity()
+        log.info("Native: liba.so/libd.so integrity guard disarmed, JNI input engine untouched.")
     }
 }
 
