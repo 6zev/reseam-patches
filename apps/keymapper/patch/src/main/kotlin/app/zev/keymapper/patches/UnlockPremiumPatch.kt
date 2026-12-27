@@ -72,20 +72,9 @@ val unlockPremium = patch(KeymapperPatchStrings.unlockPremium) {
         verificationBranch.captureArgumentAs("purchaseVerification", 0)
             .before { capture("purchaseVerification").assign(bool(false)) }
 
-        val notImplemented = klass("purchasingNotImplemented") {
-            strings("PurchasingNotImplemented")
-        }
-        val purchasingManagerConstructor = method("purchasingManagerConstructor") {
-            name("<init>")
-            params()
-            returns(Type.Void)
-            accesses {
-                owner(notImplemented.descriptor)
-            }
-        }
         val displayKeyMapUseCase = klass("displayKeyMapUseCase") {
+            strings("fix_system_bridge")
             strings("https://play.google.com/store/apps/details?id=")
-            hasInstanceField(purchasingManagerConstructor.owner)
         }
         val isFloatingButtonsPurchased = method("isFloatingButtonsPurchased") {
             inClass(displayKeyMapUseCase)
