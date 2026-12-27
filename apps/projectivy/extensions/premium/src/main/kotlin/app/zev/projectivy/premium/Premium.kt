@@ -56,12 +56,13 @@ private fun installInternal(application: Application, billingClass: String) {
     val loader = application.javaClass.classLoader!!
 
     normalizeBackupSalt(loader)
-    graceFlow = booleanFlow(application.javaClass, application, static = false)
+    graceFlow = flow(application.javaClass, "x", instance = application, static = false)
     val billing = Class.forName(className(billingClass), true, loader)
-    billingFlow = booleanFlow(billing, null, static = true)
+    billingFlow = flow(billing, "v", instance = null, static = true)
 
-    setTrue(graceFlow, application)
-    setTrue(billingFlow, null)
+    setTrue(graceFlow, application, "grace")
+    setTrue(billingFlow, null, "billing")
+    forceLicense(loader)
     Log.i(
         TAG,
         "Premium states seeded: grace=%s(%s) billing=%s(%s)".format(
@@ -102,29 +103,49 @@ private fun installInternal(application: Application, billingClass: String) {
     Log.i(TAG, "ArtMethod installed in ${SystemClock.elapsedRealtime() - start} ms: ${patched.joinToString()}")
 }
 
-private fun booleanFlow(owner: Class<*>, instance: Any?, static: Boolean): Field =
-    owner.declaredFields.first { field ->
-        if (Modifier.isStatic(field.modifiers) != static) return@first false
-        val type = field.type
-        if (type.isPrimitive) return@first false
-        val hasSetter =
-            runCatching {
-                type.getDeclaredMethod("j", Any::class.java, Any::class.java)
-                type.getDeclaredMethod("g")
-            }.isSuccess
-        if (!hasSetter) return@first false
+private fun flow(owner: Class<*>, name: String, instance: Any?, static: Boolean): Field? =
+    runCatching {
+        val field = owner.getDeclaredField(name)
+        check(Modifier.isStatic(field.modifiers) == static) { "$name is not ${if (static) "static" else "instance"}" }
         field.isAccessible = true
+        field.type.getDeclaredMethod("j", Any::class.java, Any::class.java)
+        field.type.getDeclaredMethod("g")
         val current = runCatching { field.get(instance) }.getOrNull()
-        current == null || current is Boolean
-    }
+        check(current == null || current is Boolean) { "$name holds $current" }
+        field
+    }.onFailure { Log.w(TAG, "Could not resolve $name on ${owner.name}", it) }.getOrNull()
 
-private fun setTrue(flow: Field?, instance: Any?) {
+private fun setTrue(flow: Field?, instance: Any?, label: String? = null) {
     val field = flow ?: return
     val state = field.get(instance) ?: return
     val setter = state.javaClass.getDeclaredMethod("j", Any::class.java, Any::class.java)
     setter.isAccessible = true
     setter.invoke(state, null, TRUE)
+    if (label != null) Log.i(TAG, "Forced $label -> ${readState(flow, instance)}")
 }
+
+private fun forceLicense(loader: ClassLoader) {
+    val owner = Class.forName("lh2", true, loader)
+    val instance = owner.getDeclaredField("o").get(null)
+    val activate = owner.getDeclaredMethod(
+        "c",
+        Boolean::class.javaPrimitiveType,
+        Class.forName("ci2", false, loader),
+        Class.forName("k6", false, loader),
+    )
+    activate.isAccessible = true
+    activate.invoke(instance, true, null, null)
+    Log.i(TAG, "License activated: mm3.a=${readState(licenseFlow(loader), null)}")
+}
+
+private fun licenseFlow(loader: ClassLoader): Field? =
+    runCatching {
+        val mm3 = Class.forName("mm3", true, loader)
+        val state = mm3.getDeclaredField("a").get(null)
+        val field = state.javaClass.getDeclaredField("t")
+        field.isAccessible = true
+        field
+    }.getOrNull()
 
 private fun readState(flow: Field?, instance: Any?): Any? {
     val state = flow?.get(instance) ?: return null
