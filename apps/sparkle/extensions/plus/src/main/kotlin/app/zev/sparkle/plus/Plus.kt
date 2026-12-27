@@ -64,7 +64,7 @@ private fun installInternal(application: Application) {
     Log.i(
         TAG,
         "Plus installed in ${SystemClock.elapsedRealtime() - start} ms: " +
-            "LibUtils.y returns true, LibUtils.h returns all feature bits.",
+            "LibUtils.y returns true, LibUtils.h returns a positive all-feature mask.",
     )
 }
 
@@ -95,7 +95,7 @@ private fun addIfMissing(list: MutableList<Any>, purchase: Any) {
 private object Replacements {
     @JvmStatic fun alwaysTrue(context: Any?, json: Any?, signature: Any?): Boolean = true
 
-    @JvmStatic fun allFeatures(context: Any?, products: Any?): Int = -1
+    @JvmStatic fun allFeatures(context: Any?, products: Any?): Int = Int.MAX_VALUE
 }
 
 private fun replacement(name: String): Method =
