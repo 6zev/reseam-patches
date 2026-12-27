@@ -83,13 +83,13 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
         0x52800082.toInt(),
         0x72a00022.toInt(),
         0xd63f0100.toInt(),
-        cbz(0, tramp + 13 * 4, tramp + 20 * 4),
+        cbnz(0, tramp + 13 * 4, tramp + 16 * 4),
         0xf9400be0.toInt(),
         bl(tramp + 15 * 4, register),
-        cbnz(9, tramp + 16 * 4, tramp + 20 * 4),
-        0x52800089.toInt(),
-        0x72a00029.toInt(),
-        0x2a0903e0.toInt(),
+        0x5280008a.toInt(),
+        0x72a0002a.toInt(),
+        0x7100013f.toInt(),
+        0x1a8a1120.toInt(),
         0xa8c37bfd.toInt(),
         0xd65f03c0.toInt(),
     )
@@ -100,9 +100,6 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
 }
 
 private fun bl(pc: Int, target: Int): Int = 0x94000000.toInt() or branchImm(target - pc)
-
-private fun cbz(reg: Int, pc: Int, target: Int): Int =
-    0x34000000.toInt() or ((branchImm(target - pc) and 0x7ffff) shl 5) or reg
 
 private fun cbnz(reg: Int, pc: Int, target: Int): Int =
     0x35000000.toInt() or ((branchImm(target - pc) and 0x7ffff) shl 5) or reg
