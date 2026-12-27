@@ -45,7 +45,7 @@ fun replaceCode(target: Method, replacement: Method) {
 private fun replacementCode(replacement: Method): ByteArray =
     when (replacement.name) {
         "alwaysTrue" -> byteArrayOf(0x12.toByte(), 0x10.toByte(), 0x0f.toByte(), 0x00)
-        "allFeatures" -> byteArrayOf(0x12.toByte(), 0x20.toByte(), 0xff.toByte(), 0xff.toByte())
+        "allFeatures" -> byteArrayOf(0x12.toByte(), 0xf0.toByte(), 0x0f.toByte(), 0x00)
         else -> error("No replacement bytecode for ${replacement.name}")
     }
 

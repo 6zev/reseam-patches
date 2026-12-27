@@ -16,10 +16,7 @@ private const val TAG = "SparklePlus"
 
 private const val PURCHASE_JSON =
     "{\"productId\":\"sparkle_plus\"," +
-        "\"productIds\":[\"sparkle_plus\",\"sparkle_plus_subscription_month\"," +
-        "\"sparkle_plus_subscription_year\",\"sparkle_plus_connected\"," +
-        "\"sparkle_contribute_support_1\",\"sparkle_contribute_support_2\"," +
-        "\"sparkle_contribute_support_3\"]," +
+        "\"productIds\":[\"sparkle_plus\"]," +
         "\"purchaseState\":1,\"acknowledged\":true," +
         "\"purchaseToken\":\"reseam-plus\",\"orderId\":\"SSP.1234-1234-1234-12345\"," +
         "\"packageName\":\"se.hedekonsult.sparkle\",\"purchaseTime\":1704067200000}"
