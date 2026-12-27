@@ -55,13 +55,20 @@ private fun installInternal(application: Application, billingClass: String) {
     val start = SystemClock.elapsedRealtime()
     val loader = application.javaClass.classLoader!!
 
+    normalizeBackupSalt(loader)
     graceFlow = booleanFlow(application.javaClass, application, static = false)
     val billing = Class.forName(className(billingClass), true, loader)
     billingFlow = booleanFlow(billing, null, static = true)
 
     setTrue(graceFlow, application)
     setTrue(billingFlow, null)
-    Log.i(TAG, "Premium states seeded: grace=%s billing=%s".format(graceFlow?.name, billingFlow?.name))
+    Log.i(
+        TAG,
+        "Premium states seeded: grace=%s(%s) billing=%s(%s)".format(
+            graceFlow?.name, readState(graceFlow, application),
+            billingFlow?.name, readState(billingFlow, null),
+        ),
+    )
 
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
         Log.i(
@@ -117,6 +124,25 @@ private fun setTrue(flow: Field?, instance: Any?) {
     val setter = state.javaClass.getDeclaredMethod("j", Any::class.java, Any::class.java)
     setter.isAccessible = true
     setter.invoke(state, null, TRUE)
+}
+
+private fun readState(flow: Field?, instance: Any?): Any? {
+    val state = flow?.get(instance) ?: return null
+    return runCatching {
+        state.javaClass.getDeclaredMethod("g").invoke(state)
+    }.getOrNull()
+}
+
+private fun normalizeBackupSalt(loader: ClassLoader) {
+    val owner = Class.forName(
+        "com.spocky.projengmenu.services.ProjectivyAccessibilityService",
+        true,
+        loader,
+    )
+    val r0 = owner.getDeclaredField("r0")
+    r0.isAccessible = true
+    r0.setByte(null, 0)
+    Log.i(TAG, "Backup salt normalized: r0=${r0.getByte(null)}")
 }
 
 private fun className(descriptor: String): String =
