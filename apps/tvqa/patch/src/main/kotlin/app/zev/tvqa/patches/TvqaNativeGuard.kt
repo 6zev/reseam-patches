@@ -38,12 +38,17 @@ private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
  * then the activity manager restarts the dead accessibility service and the app loops. Two things
  * implement the branch and both are neutralised here:
  *
- * - the ELF constructors (`.init_array`), the first code that runs when the library is loaded, are
- *   pointed at a `return` gadget, so the guard never arms;
- * - `pthread_mutex_destroy` and `dlclose` are turned into no-ops at their PLT stubs. The guard's
- *   abort path destroys a mutex and locks it again, which libc's FORTIFY turns into
- *   `pthread_mutex_lock called on a destroyed mutex` and SIGABRT; a destroy that does nothing
- *   cannot poison the mutex.
+ * - `exit`, `_exit`, `abort` and `android_set_abort_message` are turned into plain returns at their
+ *   PLT stubs, so the failure branch cannot end the process;
+ * - `pthread_mutex_destroy` is a no-op as well. The guard's abort path destroys a mutex and locks
+ *   it again, which libc's FORTIFY turns into `pthread_mutex_lock called on a destroyed mutex` and
+ *   SIGABRT; a destroy that does nothing cannot poison the mutex.
+ *
+ * The ELF constructors are deliberately left stock. They are where the libraries arm both the guard
+ * and the input engine, and pointing every `.init_array` entry at a `return` gadget (the v0.4.86 and
+ * v0.4.98 approach) stopped the self-close but also left the engine unarmed, which is why the mouse
+ * and the numpad went dead. Stubbing the exit path instead lets each constructor run to completion
+ * after the guard gives up.
  *
  * `Java_p0_e_nativeControl`, `nativeDispatch` and every other JNI entry stay byte-identical: they
  * are the input engine behind "Use ADB speed up" and the special device remapping, and nooping
@@ -275,11 +280,8 @@ private class Elf(private val d: ByteArray, private val name: String) {
 
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
-    val gadget = elf.returnGadget()
     val notes = mutableListOf<String>()
-    val ctors = elf.neutraliseConstructors(gadget)
-    notes += "$ctors init_array ctors -> ret@0x${gadget.toString(16)}"
-    for (sym in listOf("pthread_mutex_destroy", "dlclose")) {
+    for (sym in listOf("exit", "_exit", "abort", "android_set_abort_message", "pthread_mutex_destroy")) {
         for (got in elf.gotSlotsFor(sym)) {
             val stub = elf.pltStubForGot(got) ?: continue
             elf.noopStub(stub)
