@@ -107,7 +107,7 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
         0x5280008a.toInt(),
         0x72a0002a.toInt(),
         0x7100013f.toInt(),
-        0x1a8a1120.toInt(),
+        0x2a0a03e0.toInt(),
         0xa8c37bfd.toInt(),
         0xd65f03c0.toInt(),
     )
