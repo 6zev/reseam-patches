@@ -143,7 +143,7 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         )
 
         disarmNativeIntegrity()
-        log.info("Native: liba.so/libd.so integrity guard disarmed, JNI input engine untouched.")
+        log.info("Native: the libd.so guard constructor is retired, liba.so keeps the JNI input engine.")
     }
 }
 
