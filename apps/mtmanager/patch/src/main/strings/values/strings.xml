@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="unlock_vip">Unlock VIP</string>
-    <string name="unlock_vip_description">Unlocks MT Manager VIP features on arm64 builds via structural queries (verified on 2.26.11 and 2.26.13). Rewrites the libmthook ArtMethod certificate bridge class name for the detected Application class, loads it ahead of libmtprotect, bridges dialog lifecycle into native dlg(int), and forces the native isVip() gate to true across all call sites.</string>
+    <string name="unlock_vip_description">Unlocks MT Manager VIP features on arm64 builds via structural queries (verified on 2.26.11 and 2.26.13). Rewrites the libmthook class name for the detected Application class, bypasses its ArtMethod certificate swap so the libmtprotect check matches the patched APK signing block, keeps native dlg(int) registered, bridges dialog lifecycle into it, and forces the VIP gate result in the VIP chooser.</string>
 </resources>
