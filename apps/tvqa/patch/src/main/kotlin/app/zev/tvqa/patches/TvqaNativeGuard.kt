@@ -27,32 +27,36 @@ private const val EM_AARCH64 = 0xB7
 private const val R_AARCH64_RELATIVE = 1027L
 private const val R_X86_64_RELATIVE = 8L
 
-private val LIBRARIES = listOf("libd.so", "liba.so")
+private val LIBRARIES = listOf("libd.so")
 private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
 /**
- * Silences the libraries' integrity self-destruct without touching the JNI input engine.
+ * Disarms the integrity guard that closes a re-signed tvQuickActions, without touching the JNI
+ * input engine.
  *
- * A re-signed APK makes the guard inside `liba.so` / `libd.so` take its failure branch ~0.4 s into
- * every start, and that branch ends the process silently: `Zygote: Process N exited cleanly (0)`,
- * then the activity manager restarts the dead accessibility service and the app loops. Two things
- * implement the branch and both are neutralised here:
+ * A re-signed APK makes the guard take its failure branch a few hundred milliseconds into every
+ * start. In 3.10.0 that branch is a `blx exit` at `libd.so+0x34cd6a`, inside the first ELF
+ * constructor of `libd.so`: a ~216 KB obfuscated dispatch function that spans
+ * `0x318050 .. 0x36425c` on armeabi-v7a. The branch clears a global, loads `exit` from the PLT and
+ * calls it, so the process ends with `Zygote: Process N exited cleanly (0)` and the accessibility
+ * service is restarted a second later, which is the restart loop.
  *
- * - `exit`, `_exit`, `abort` and `android_set_abort_message` are turned into plain returns at their
- *   PLT stubs, so the failure branch cannot end the process;
- * - `pthread_mutex_destroy` is a no-op as well. The guard's abort path destroys a mutex and locks
- *   it again, which libc's FORTIFY turns into `pthread_mutex_lock called on a destroyed mutex` and
- *   SIGABRT; a destroy that does nothing cannot poison the mutex.
+ * Two earlier attempts failed and their failure modes are the reason for this shape:
  *
- * The ELF constructors are deliberately left stock. They are where the libraries arm both the guard
- * and the input engine, and pointing every `.init_array` entry at a `return` gadget (the v0.4.86 and
- * v0.4.98 approach) stopped the self-close but also left the engine unarmed, which is why the mouse
- * and the numpad went dead. Stubbing the exit path instead lets each constructor run to completion
- * after the guard gives up.
+ * - Pointing every `.init_array` entry at a `return` gadget (v0.4.86, v0.4.98) killed the loop but
+ *   also left the input engine unarmed, because the engine is armed by those same constructors;
+ *   the mouse, the numpad and the special remapping went dead.
+ * - Turning the `exit`/`abort` PLT stubs into plain returns (v0.4.107) made the guard's branch fall
+ *   through into the literal pool that follows it — `strb r4,[r4,#18]` executing data with a garbage
+ *   `r4` — and the app died with `SIGSEGV SEGV_ACCERR, fault addr 0xbc392d6e, pc 0x34cd70`. `exit`
+ *   and `abort` are `noreturn` contracts: every one of their 356 call sites in `libd.so` continues
+ *   into code that assumes the call never comes back.
  *
- * `Java_p0_e_nativeControl`, `nativeDispatch` and every other JNI entry stay byte-identical: they
- * are the input engine behind "Use ADB speed up" and the special device remapping, and nooping
- * them is what made the earlier builds lose remapping.
+ * So this patch only retires the single constructor that carries the guard — the first entry of
+ * `libd.so`'s `.init_array` — by writing a return instruction at its entry point. Every other
+ * constructor of `libd.so` still runs, and `liba.so` (which holds `Java_p0_e_nativeControl`,
+ * `nativeDispatch`, `nativeRender` and the rest of the input engine behind "Use ADB speed up" and the
+ * special device remapping) is left byte-identical to stock.
  */
 fun PatchRuntime.disarmNativeIntegrity() {
     var patched = 0
@@ -70,7 +74,8 @@ fun PatchRuntime.disarmNativeIntegrity() {
             }
         }
     }
-    check(patched > 0) { "tvQuickActions: no libd.so/liba.so found in any APK component" }
+    check(patched > 0) { "tvQuickActions: no libd.so found in any APK component" }
+    log.info("Native: liba.so is left byte-identical so the JNI input engine keeps arming.")
 }
 
 private fun u(data: ByteArray, off: Int, width: Int): Long {
@@ -183,34 +188,40 @@ private class Elf(private val d: ByteArray, private val name: String) {
         error("$name: no return instruction to reuse")
     }
 
-    fun neutraliseConstructors(gadget: Long): Int {
-        val base = dynamic[DT_INIT_ARRAY] ?: return 0
-        val size = dynamic[DT_INIT_ARRAYSZ] ?: return 0
-        if (size <= 0) return 0
-        val addends = if (is64) relocs(DT_RELA, DT_RELASZ, DT_RELAENT).associateBy { it.offset } else emptyMap()
+    /**
+     * Writes a return instruction at the entry of the first `.init_array` constructor.
+     *
+     * Only the first entry is retired on purpose: that is the guard container, and the remaining
+     * constructors still have to run so the library finishes its own initialisation.
+     */
+    fun neutraliseFirstConstructor(): String {
+        val base = dynamic[DT_INIT_ARRAY] ?: error("$name has no .init_array")
+        val size = dynamic[DT_INIT_ARRAYSZ] ?: error("$name has no .init_array size")
+        check(size > 0) { "$name has an empty .init_array" }
         val relative = when (machine) {
             EM_AARCH64 -> R_AARCH64_RELATIVE
             EM_X86_64 -> R_X86_64_RELATIVE
-            else -> 0L
+            else -> -1L
         }
-        val step = if (is64) 8L else 4L
-        var slot = base
-        var count = 0
-        while (slot < base + size) {
-            if (is64) {
-                val r = addends[slot]
-                if (r != null && r.type != relative) {
-                    slot += step; continue
-                }
-                w(d, r?.addendAt ?: offsetOf(slot), 8, gadget)
-            } else {
-                val target = u(d, offsetOf(slot), 4) and (if (machine == EM_ARM) 1L.inv() else -1L)
-                w(d, offsetOf(target), if (machine == EM_ARM) 2 else 1, if (machine == EM_ARM) 0x4770L else 0xC3L)
-            }
-            count++
-            slot += step
+        val reloc = if (is64) relocs(DT_RELA, DT_RELASZ, DT_RELAENT).firstOrNull { it.offset == base } else null
+        if (reloc != null && reloc.type != relative) error("$name: .init_array[0] is not a relative relocation")
+        val target = when {
+            reloc != null -> reloc.addend
+            is64 -> u(d, offsetOf(base), 8)
+            else -> u(d, offsetOf(base), 4)
         }
-        return count
+        check(target != 0L) { "$name: .init_array[0] is empty" }
+        val entry = target and (if (machine == EM_ARM) 1L.inv() else -1L)
+        val (width, ret) = when (machine) {
+            EM_AARCH64 -> 4 to 0xD65F03C0L
+            EM_ARM -> 2 to 0x4770L
+            else -> 1 to 0xC3L
+        }
+        val at = offsetOf(entry)
+        val before = u(d, at, width)
+        check(before != ret) { "$name: .init_array[0] is already a return" }
+        w(d, at, width, ret)
+        return "ctor#0@0x${entry.toString(16)} was 0x${before.toString(16)} -> return"
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -278,15 +289,4 @@ private class Elf(private val d: ByteArray, private val name: String) {
     }
 }
 
-private fun disarm(data: ByteArray, path: String): String {
-    val elf = Elf(data, path)
-    val notes = mutableListOf<String>()
-    for (sym in listOf("exit", "_exit", "abort", "android_set_abort_message", "pthread_mutex_destroy")) {
-        for (got in elf.gotSlotsFor(sym)) {
-            val stub = elf.pltStubForGot(got) ?: continue
-            elf.noopStub(stub)
-            notes += "$sym@0x${stub.toString(16)} -> return"
-        }
-    }
-    return notes.joinToString("; ")
-}
+private fun disarm(data: ByteArray, path: String): String = Elf(data, path).neutraliseFirstConstructor()
