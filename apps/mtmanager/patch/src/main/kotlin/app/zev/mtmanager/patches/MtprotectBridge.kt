@@ -81,6 +81,7 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
     }
     check(gate >= 0) { "MT Manager: native registration gate not found in libmtprotect.so" }
     w(data, gate, 4, NATIVE_GATE_MOV.toLong() and 0xFFFFFFFFL)
+    val throwCall = patchTamperThrow(data, gate, textOffset)
 
     val code = intArrayOf(
         0xa9bd7bfd.toInt(),
@@ -96,9 +97,13 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
         0x52800082.toInt(),
         0x72a00022.toInt(),
         0xd63f0100.toInt(),
-        cbnz(0, tramp + 13 * 4, tramp + 16 * 4),
+        cbnz(0, tramp + 13 * 4, tramp + 20 * 4),
         0xf9400be0.toInt(),
-        bl(tramp + 15 * 4, register),
+        0xf9400008.toInt(),
+        0xf9404508.toInt(),
+        0xd63f0100.toInt(),
+        0xf9400be0.toInt(),
+        bl(tramp + 19 * 4, register),
         0x5280008a.toInt(),
         0x72a0002a.toInt(),
         0x7100013f.toInt(),
@@ -106,10 +111,41 @@ private fun bridgeJniOnLoad(data: ByteArray): String {
         0xa8c37bfd.toInt(),
         0xd65f03c0.toInt(),
     )
+    check(code.size * 4 <= 112) { "MT Manager: libmtprotect trampoline exceeds .eh_frame slot" }
     for (i in code.indices) w(data, tramp + i * 4, 4, code[i].toLong() and 0xFFFFFFFFL)
     w(data, jn, 4, (0x14000000.toInt() or branchImm(tramp - jn)).toLong())
     return "JNI_OnLoad@${hex(jn)} -> trampoline@${hex(tramp)}, " +
-        "forced native registration@${hex(register)}, gate@${hex(gate)}"
+        "forced native registration@${hex(register)}, gate@${hex(gate)}, " +
+        "tamper ThrowNew@${hex(throwCall)} neutralized"
+}
+
+private fun patchTamperThrow(data: ByteArray, gate: Int, textOffset: Int): Int {
+    val start = maxOf(textOffset, gate - 0x400)
+    for (pc in gate - 4 downTo start step 4) {
+        val w = u32(data, pc)
+        if ((w ushr 26) != 0x25) continue
+        var imm = w and 0x3ffffff
+        if (imm >= 0x2000000) imm -= 0x4000000
+        val vm = pc + imm * 4
+        if (vm < textOffset || vm >= data.size - 4) continue
+        val end = minOf(data.size - 4, vm + 0x10000)
+        var throwLoad = -1
+        for (o in vm until end step 4) {
+            val v = u32(data, o)
+            if ((v and 0xffc00000.toInt()) == 0xf9400000.toInt() && ((v ushr 10) and 0xfff) == 0xe) {
+                throwLoad = o
+                break
+            }
+        }
+        if (throwLoad < 0) continue
+        for (o in throwLoad + 4..minOf(end, throwLoad + 0x40) step 4) {
+            if ((u32(data, o) and 0xfffffc1f.toInt()) == 0xd63f0000.toInt()) {
+                w(data, o, 4, 0x1f2003d5L)
+                return o
+            }
+        }
+    }
+    error("MT Manager: tamper ThrowNew call not found in libmtprotect.so")
 }
 
 private fun bl(pc: Int, target: Int): Int = 0x94000000.toInt() or branchImm(target - pc)
