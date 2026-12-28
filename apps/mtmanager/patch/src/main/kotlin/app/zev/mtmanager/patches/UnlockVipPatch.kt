@@ -21,6 +21,7 @@ private const val LIBMTHOOK_XOR_OFFSET = 12864
 private const val LIBMTHOOK_XOR_KEY = 0x5a
 private const val LIBMTHOOK_SWAP_SKIP_OFFSET = 0x13a8
 private const val LIBMTHOOK_SWAP_SKIP_BRANCH = 0x14000040
+private const val LIBMTPROTECT_PATH = "lib/arm64-v8a/libmtprotect.so"
 private const val ACC_PUBLIC_STATIC = 0x0009
 private const val ACC_NATIVE = 0x0100
 private const val ACC_PUBLIC_STATIC_NATIVE = ACC_PUBLIC_STATIC or ACC_NATIVE
@@ -40,6 +41,7 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
             .toByteArray(Charsets.UTF_8)
         check(xorName.size <= 10) { "MT Manager: APP_SUPER class name too long for libmthook: $appSuperDescriptor" }
 
+        var bridgeSummary = ""
         files.components().map(files::component).forEach { apk ->
             apk.copyStored(LIBMTHOOK_ASSET, LIBMTHOOK_PATH)
             val bytes = apk.read(LIBMTHOOK_PATH) ?: error("MT Manager: cannot read $LIBMTHOOK_PATH")
@@ -52,6 +54,10 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
             bytes[LIBMTHOOK_SWAP_SKIP_OFFSET + 2] = ((LIBMTHOOK_SWAP_SKIP_BRANCH ushr 16) and 0xFF).toByte()
             bytes[LIBMTHOOK_SWAP_SKIP_OFFSET + 3] = ((LIBMTHOOK_SWAP_SKIP_BRANCH ushr 24) and 0xFF).toByte()
             apk.writeStored(LIBMTHOOK_PATH, bytes)
+            val protect = apk.read(LIBMTPROTECT_PATH)
+                ?: error("MT Manager: cannot read $LIBMTPROTECT_PATH")
+            bridgeSummary = forceNativeRegistration(protect)
+            apk.writeStored(LIBMTPROTECT_PATH, protect)
             apk.list()
                 .filter { it.startsWith("lib/") && !it.startsWith("lib/arm64-v8a/") }
                 .forEach(apk::delete)
@@ -152,7 +158,7 @@ val unlockVip = patch(MtManagerPatchStrings.unlockVip) {
 
         log.info(
             "Pro: libmthook ArtMethod signature bridge patched for $appSuperDescriptor, " +
-                "cert swap bypassed at 0x${LIBMTHOOK_SWAP_SKIP_OFFSET.toString(16)}, " +
+                "cert swap bypassed at 0x${LIBMTHOOK_SWAP_SKIP_OFFSET.toString(16)}, $bridgeSummary, " +
                 "native dlg(I)V added, ${isVip.descriptor} call-site forced true, " +
                 "5 dialog/Main bridges installed, subtitle hook=$subtitleHooked.",
         )
