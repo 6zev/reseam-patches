@@ -40,8 +40,35 @@ fun unlock(application: Application) {
     }
 }
 
+/**
+ * Hands Identity Crisis the library whose constructors parse the APK signing block.
+ *
+ * The `spoofApkFileAccess` patch installs the file redirection in `attachBaseContext`, which is
+ * exactly why this call may not re-initialise it: `initializeNativeFileAccess` refuses to run once
+ * the redirection exists ("Native file access must be configured before file hooks") and that
+ * exception used to abort the whole application start. The registration API is the supported
+ * second half: it tells the native side that `libd.so`, once loaded, has to read the original
+ * signed APK instead of the re-signed one.
+ *
+ * This runs on every ART version, before the ArtMethod gate below, because the native guard sits in
+ * the library that `System.loadLibrary("d")` loads right after this method.
+ */
+private fun redirectNativeApkFiles() {
+    runCatching {
+        val crisis = Class.forName("top.madkarma.universal.signature.IdentityCrisis")
+        crisis
+            .getMethod("redirectApkFilesOnLibraryLoad", String::class.java)
+            .invoke(null, "libd.so")
+    }.onSuccess {
+        Log.i(TAG, "Identity Crisis redirects the APK reads of libd.so before it loads.")
+    }.onFailure {
+        Log.e(TAG, "Identity Crisis could not redirect libd.so: the native guard sees the re-signed APK", it)
+    }
+}
+
 private fun unlockInternal(application: Application) {
     val start = SystemClock.elapsedRealtime()
+    redirectNativeApkFiles()
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
         Log.i(
             TAG,

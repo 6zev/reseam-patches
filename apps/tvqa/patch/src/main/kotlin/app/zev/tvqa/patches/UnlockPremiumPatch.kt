@@ -14,7 +14,6 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.replace
 import app.reseam.patch.types.MethodRef
-import kotlin.io.encoding.Base64
 
 /** The runtime half of the licence patch, shipped as a dex in the bundle. */
 private object TvqaRuntime : ExtClass("app.zev.tvqa.premium.Premium") {
@@ -127,9 +126,6 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         // licence state is served by ArtMethod redirection rather than by rewritten bytecode.
         val loadLibrary =
             MethodRef("Ljava/lang/System;", "loadLibrary", "(Ljava/lang/String;)V")
-        val packageName = manifest.packageName ?: error("Application package is missing")
-        val signer = files.signers().firstOrNull()
-            ?: error("The input APK has no original v2/v3 signing certificate")
         val applicationStartup =
             method("applicationStartup") {
                 name("onCreate")
@@ -142,20 +138,10 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 invokeStatic { name("loadLibrary") }
             }
         beforeNativeLibrary.before {
-            call(
-                IdentityCrisis.initializeNativeFileAccess,
-                string(packageName),
-                string(Base64.encode(signer)),
-                bool(false),
-            )
-            whenTrue(callStatic("android.os.Process", "is64Bit", "()Z")) {
-                call(IdentityCrisis.redirectJavaApkReads)
-            }
-            call(IdentityCrisis.redirectRawApkFilesOnLibraryLoad, string("libd.so"))
             call(TvqaRuntime.unlock, thisObject)
         }
         log.info(
-            "Integrity: ${applicationStartup.descriptor} serves the original APK to libd.so before it loads.",
+            "Integrity: ${applicationStartup.descriptor} hands libd.so to Identity Crisis before it loads.",
         )
         log.info(
             "ArtMethod: app.zev.tvqa.premium.Premium runs at the same point and swaps the licence entry " +
