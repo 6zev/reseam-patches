@@ -39,11 +39,14 @@ private object TvqaRuntime : ExtClass("app.zev.tvqa.premium.Premium") {
  * The state class is not fabricated: the app's own constructor is invoked, which keeps the sealed
  * hierarchy, equals/hashCode and the account screen rendering intact.
  *
- * The libraries keep their JNI input engine (`Java_p0_e_nativeControl` and friends, what "Use ADB
- * speed up" and the special device remapping depend on) but lose their integrity self-destruct:
- * a re-signed APK makes `liba.so` / `libd.so` take a failure branch that ends the process silently
- * ~0.4 s after every start, which the activity manager turns into a permanent restart loop. See
- * [disarmNativeIntegrity] for the two bytes-level edits, neither of which touches a JNI entry.
+ * The native libraries are left byte-identical. `libd.so` is the integrity guard of the direct
+ * flavour: it parses the APK signing block from its ELF constructors and, when the certificate is
+ * not the vendor's, takes a failure branch that ends the process from inside `System.loadLibrary`.
+ * Rewriting the guard with a `return` breaks the flattened VM it is compiled into, and retiring the
+ * whole constructor table also kills the JNI input engine (`Java_p0_e_nativeControl`, what "Use ADB
+ * speed up", the mouse, the numpad and the special device remapping need). The patch therefore
+ * depends on Identity Crisis ([spoofApkFileAccess]), which answers the file reads of the guard with
+ * the original signed APK: the stock constructors run, the guard passes and the engine arms.
  */
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
@@ -51,6 +54,7 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         TVQUICKACTIONS("3.8.0", "3.9.0", "3.10.0"),
         TVQUICKACTIONS_DIRECT("3.10.0"),
     )
+    dependsOn(spoofApkFileAccess)
     execute {
         allowAccess.alwaysReturn(true)
         log.info("Pro: ${allowAccess.descriptor} always allows access, so the Play licence check passes.")
@@ -142,8 +146,10 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 "and swaps the licence entry points where ART exposes a data_ code pointer.",
         )
 
-        disarmNativeIntegrity()
-        log.info("Native: the libd.so guard constructor is retired, liba.so keeps the JNI input engine.")
+        log.info(
+            "Native: liba.so and libd.so stay byte-identical, " +
+                "Identity Crisis answers the guard with the signed APK.",
+        )
     }
 }
 
