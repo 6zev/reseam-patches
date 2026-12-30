@@ -32,8 +32,10 @@ jobs:
       - name: Install Reseam CLI and signing key
         run: |
           mkdir -p engine
-          curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v1.6.1/reseam-linux-x64"
+          curl -fsSL -o engine/reseam "https://github.com/6zev/reseam-patches/releases/download/engine-v1.6.1/reseam-linux-x64" \
+            || curl -fsSL -o engine/reseam "https://cdn.reseam.app/engine/v1.6.1/reseam-linux-x64"
           chmod +x engine/reseam
+          engine/reseam --version
           echo "${{ secrets.BUNDLE_SIGNING_KEY_B64 }}" | base64 -d > bundle-signing.key
 
       - name: Build the bundle
