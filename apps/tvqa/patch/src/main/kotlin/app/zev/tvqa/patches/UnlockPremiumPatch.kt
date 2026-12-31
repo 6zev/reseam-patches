@@ -148,9 +148,12 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 "points where ART exposes a data_ code pointer.",
         )
 
+        // The helper process loads liba.so outside the app, so Identity Crisis cannot reach it.
+        silenceNativeShell()
+
         log.info(
-            "Native: liba.so and libd.so stay byte-identical, " +
-                "Identity Crisis answers the guard with the signed APK.",
+            "Native: libd.so stays byte-identical and Identity Crisis answers its guard with the " +
+                "signed APK; liba.so loses the shell names the helper guard spawns.",
         )
     }
 }
