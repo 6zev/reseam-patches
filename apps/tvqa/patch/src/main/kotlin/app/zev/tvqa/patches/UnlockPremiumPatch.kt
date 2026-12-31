@@ -165,7 +165,8 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
 
         log.info(
             "Native: libd.so stays byte-identical and Identity Crisis answers its guard with the " +
-                "signed APK; liba.so loses the shell names the helper guard spawns.",
+                "signed APK; liba.so keeps every symbol it ships, but its shell imports are " +
+                "rebound so the helper guard cannot spawn am force-stop.",
         )
     }
 }
