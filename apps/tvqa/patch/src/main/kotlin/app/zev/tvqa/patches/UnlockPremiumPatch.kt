@@ -1,27 +1,18 @@
 package app.zev.tvqa.patches
 
 import app.reseam.patch.CodeScope
-import app.reseam.patch.ExtClass
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.Target
 import app.reseam.patch.Type
 import app.reseam.patch.alwaysReturn
-import app.reseam.patch.before
 import app.reseam.patch.invoke
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
-import app.reseam.patch.point
 import app.reseam.patch.replace
-import app.reseam.patch.types.MethodRef
-
-/** The runtime half of the licence patch, shipped as a dex in the bundle. */
-private object TvqaRuntime : ExtClass("app.zev.tvqa.premium.Premium") {
-    val unlock by static(Type.Application)
-}
 
 /**
- * Kills every licence gate of tvQuickActions Pro.
+ * Kills every licence gate of tvQuickActions Pro, in the dex only.
  *
  * The patched app never asks Play, never asks auth.tvqa.app and never shows the activation wall:
  *
@@ -33,20 +24,16 @@ private object TvqaRuntime : ExtClass("app.zev.tvqa.premium.Premium") {
  *   reads with `instanceof P3.J` (signed-out) to bounce the user into `ActivationActivity` with
  *   `mode=gate`; `T.b(Context)` is the /v2/license refresh used at startup and by `LicenseWorker`;
  *   `T.a(Context, String, String, String)` verifies a license token and is what the account screen
- *   calls. All three now return `P3.F` — the `Active(email, exp, offline)` state — with an expiry of
+ *   calls. All three return `P3.F` — the `Active(email, exp, offline)` state — with an expiry of
  *   `Long.MAX_VALUE`, so no server, no clock and no stored token is consulted anymore.
  *
  * The state class is not fabricated: the app's own constructor is invoked, which keeps the sealed
  * hierarchy, equals/hashCode and the account screen rendering intact.
  *
- * The native libraries are left byte-identical. `libd.so` is the integrity guard of the direct
- * flavour: it parses the APK signing block from its ELF constructors and, when the certificate is
- * not the vendor's, takes a failure branch that ends the process from inside `System.loadLibrary`.
- * Rewriting the guard with a `return` breaks the flattened VM it is compiled into, and retiring the
- * whole constructor table also kills the JNI input engine (`Java_p0_e_nativeControl`, what "Use ADB
- * speed up", the mouse, the numpad and the special device remapping need). The patch therefore
- * depends on Identity Crisis ([spoofApkFileAccess]), which answers the file reads of the guard with
- * the original signed APK: the stock constructors run, the guard passes and the engine arms.
+ * Every edit lands in `classes*.dex`, so every reader sees the same answer: the activity, the
+ * `KeyAccessibilityService`, the WorkManager workers and the detached `app_process` helper all load
+ * this APK. Nothing is injected at runtime, no second bundle is required, and the native libraries,
+ * the manifest and the resources stay exactly as the vendor shipped them.
  */
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
@@ -54,7 +41,6 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         TVQUICKACTIONS("3.8.0", "3.9.0", "3.10.0"),
         TVQUICKACTIONS_DIRECT("3.10.0"),
     )
-    dependsOn(spoofApkFileAccess)
     execute {
         allowAccess.alwaysReturn(true)
         log.info("Pro: ${allowAccess.descriptor} always allows access, so the Play licence check passes.")
@@ -121,39 +107,9 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
             log.info("Pro: ${workDatabaseCleanup.descriptor} no longer schedules the cleanup pass.")
         }
 
-        // Runtime half: on ART 12+ the same three repository entry points are swapped to a dex
-        // that answers with a real P3.F instance built from the app's own constructor, so the
-        // licence state is served by ArtMethod redirection rather than by rewritten bytecode.
-        val loadLibrary =
-            MethodRef("Ljava/lang/System;", "loadLibrary", "(Ljava/lang/String;)V")
-        val applicationStartup =
-            method("applicationStartup") {
-                name("onCreate")
-                returns(Type.Void)
-                params()
-                calls(loadLibrary)
-            }
-        val beforeNativeLibrary =
-            applicationStartup.point("beforeNativeLibrary") {
-                invokeStatic { name("loadLibrary") }
-            }
-        beforeNativeLibrary.before {
-            call(TvqaRuntime.unlock, thisObject)
-        }
         log.info(
-            "Integrity: ${applicationStartup.descriptor} hands libd.so to Identity Crisis before it loads.",
-        )
-        log.info(
-            "ArtMethod: app.zev.tvqa.premium.Premium runs at the same point and swaps the licence entry " +
-                "points where ART exposes a data_ code pointer.",
-        )
-
-        // The helper process loads liba.so outside the app, so Identity Crisis cannot reach it.
-        silenceNativeShell()
-
-        log.info(
-            "Native: libd.so stays byte-identical and Identity Crisis answers its guard with the " +
-                "signed APK; liba.so loses the shell names the helper guard spawns.",
+            "Static: every edit lives in classes.dex, so the activity, the services and the " +
+                "app_process helper all read the same licence state.",
         )
     }
 }
