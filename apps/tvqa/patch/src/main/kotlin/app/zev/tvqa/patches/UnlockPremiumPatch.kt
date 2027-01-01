@@ -160,6 +160,43 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 "before it loads.",
         )
 
+        // The helper is started as `app_process ... dev.vodik7.tvquickactions.server.Server`.
+        // Before it serves anything it connects to the abstract unix socket
+        // `dev.vodik7.tvquickactions.direct.debug.ipc`, writes PING and waits for PONG; whatever it
+        // got is printed by `U3.t2.a(String, boolean)` and then handed to `System.exit(ok ? 0 : 1)`.
+        // That stdout belongs to the pipe its launcher reads, so a bug report never shows whether
+        // the helper gave up ("DEAD") or carried on ("PONG"). Copying the same line into logcat is
+        // what turns that question into an observation instead of a guess.
+        val helperBridge =
+            klass("helperBridge") {
+                strings("/task?sendBinder=1000")
+            }
+        if (isPresent(helperBridge)) {
+            val helperReport =
+                method("helperReport") {
+                    inClass(helperBridge)
+                    name("a")
+                    returns(Type.Void)
+                    params(Type.String, Type.Boolean)
+                }
+            if (isPresent(helperReport)) {
+                val printed =
+                    helperReport.point("handshakePrinted") {
+                        invokeVirtual { name("println") }
+                    }
+                printed.before {
+                    callStatic(
+                        "android.util.Log",
+                        "e",
+                        "(Ljava/lang/String;Ljava/lang/String;)I",
+                        string("TvqaHelper"),
+                        param(0),
+                    )
+                }
+                log.info("Helper: ${helperReport.descriptor} reports its handshake in logcat too.")
+            }
+        }
+
         // The helper process loads liba.so outside the app, so Identity Crisis cannot reach it.
         silenceNativeShell()
 
