@@ -48,7 +48,12 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
             "Integrity: the loadLibrary point of ${applicationStartup.descriptor} registers libd.so " +
                 "with Identity Crisis, which serves the vendor-signed APK from attachBaseContext on.",
         )
-        log.info("tvQuickActions native engine left untouched (stock libraries)")
+        // libd.so is answered by Identity Crisis, but liba.so guards the detached app_process
+        // helper instead: it runs `am force-stop <package>` about ten seconds after the helper
+        // starts, which is the "it detected the modification and killed itself" the user sees.
+        // Only the helper's shell imports are rebound; every code byte stays as shipped.
+        silenceNativeShell()
+        log.info("tvQuickActions native engine left untouched apart from the helper shell imports")
     }
 }
 
