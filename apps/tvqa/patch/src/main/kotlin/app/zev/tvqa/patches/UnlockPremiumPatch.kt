@@ -11,7 +11,6 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.replace
 import app.reseam.patch.types.MethodRef
-import kotlin.io.encoding.Base64
 
 val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
     description(TvqaPatchStrings.unlockPremiumDescription)
@@ -27,10 +26,7 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
 
         // The native engine is deliberately left byte-identical: rewriting liba.so/libd.so made the
         // 3.10.0 direct build quit during Application.onCreate, while the stock libraries run the
-        // app normally. The guard is answered with the vendor-signed APK instead (v0.4.137).
-        val packageName = manifest.packageName ?: error("Application package is missing")
-        val signer = files.signers().firstOrNull()
-            ?: error("The input APK has no original v2/v3 signing certificate")
+        // app normally. The guard is answered with the vendor-signed APK instead (see below).
         val loadLibrary = MethodRef("Ljava/lang/System;", "loadLibrary", "(Ljava/lang/String;)V")
         val applicationStartup =
             method("applicationStartup") {
@@ -39,35 +35,18 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
                 params()
                 calls(loadLibrary)
             }
-        val applicationConstructor =
-            method("applicationConstructor") {
-                name("<init>")
-                params()
-                inClass(klass(applicationStartup.owner))
-            }
-        applicationConstructor.before {
-            // Runs ahead of attachBaseContext, i.e. before the file hooks exist.
-            call(
-                IdentityCrisis.initializeNativeFileAccess,
-                string(packageName),
-                string(Base64.encode(signer)),
-                bool(false),
-            )
-            whenTrue(callStatic("android.os.Process", "is64Bit", "()Z")) {
-                call(IdentityCrisis.redirectJavaApkReads)
-            }
-        }
         applicationStartup.point("beforeNativeLibrary") {
             invokeStatic { name("loadLibrary") }
         }.before {
-            // libd.so parses the APK signing block from its own constructors, so it is registered
-            // as a raw reader; the stock constructors then see the vendor certificate and arm the
-            // JNI input engine instead of ending the process.
-            call(IdentityCrisis.redirectRawApkFilesOnLibraryLoad, string("libd.so"))
+            // Identity Crisis already initialised itself in attachBaseContext; calling
+            // initializeNativeFileAccess here again is refused and leaves the redirection half
+            // installed (v0.4.137 crashed inside the libd.so guard because of exactly that), so
+            // only the library registration is requested.
+            call(IdentityCrisis.redirectApkFilesOnLibraryLoad, string("libd.so"))
         }
         log.info(
-            "Integrity: ${applicationConstructor.descriptor} configures Identity Crisis, and the " +
-                "loadLibrary point of ${applicationStartup.descriptor} hands libd.so the original APK.",
+            "Integrity: the loadLibrary point of ${applicationStartup.descriptor} registers libd.so " +
+                "with Identity Crisis, which serves the vendor-signed APK from attachBaseContext on.",
         )
         log.info("tvQuickActions native engine left untouched (stock libraries)")
     }
