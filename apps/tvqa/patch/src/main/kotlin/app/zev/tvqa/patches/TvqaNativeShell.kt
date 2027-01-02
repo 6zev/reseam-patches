@@ -26,7 +26,11 @@ import app.reseam.patch.PatchRuntime
  * `fork` keeps resolving, so the helper can still start the server, and the constructors, the JNI
  * input engine and `Java_p0_e_nativeControl` stay byte-identical.
  */
-private val SHELL_ABIS = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+/**
+ * The two ABIs the TV boxes run. A rewritten entry is always stored uncompressed, so every extra
+ * ABI costs its full uncompressed size in the APK; x86/x86_64 are emulator/Chromebook only.
+ */
+private val SHELL_ABIS = listOf("armeabi-v7a", "arm64-v8a")
 
 /** Shell entry points and the imported functions they are rebound to. */
 private val SHELL_REBIND = linkedMapOf("system" to "getpid", "popen" to "fopen")
