@@ -19,7 +19,10 @@ val unlockPremium = patch(TvqaPatchStrings.unlockPremium) {
         grantPlayLicence()
         runCatching { grantDirectLicence() }
             .onFailure { log.warn("tvQuickActions direct licence gate not present: ${it.message?.lineSequence()?.firstOrNull()}") }
-        disarmNativeEngine()
+        // The native engine is deliberately left byte-identical: rewriting liba.so/libd.so made the
+        // 3.10.0 direct build quit during Application.onCreate on ART 29 (see v0.4.135), while the
+        // stock libraries run the app fine. Only the dex-level licence gates are touched.
+        log.info("tvQuickActions native engine left untouched (stock libraries)")
     }
 }
 
