@@ -27,6 +27,9 @@ private const val EM_AARCH64 = 0xB7
 private const val R_AARCH64_RELATIVE = 1027L
 private const val R_X86_64_RELATIVE = 8L
 
+/** How far into a constructor body [Elf.reaches] looks for a branch into a gate stub. */
+private const val BODY_SCAN = 0x800
+
 private val LIBRARIES = listOf("libd.so", "liba.so")
 private val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
@@ -178,10 +181,24 @@ private class Elf(private val d: ByteArray, private val name: String) {
         error("$name: no return instruction to reuse")
     }
 
-    fun neutraliseConstructors(gadget: Long): Int {
-        val base = dynamic[DT_INIT_ARRAY] ?: return 0
+    /** How many static initialisers the library registers through DT_INIT_ARRAY. */
+    fun initialiserCount(): Int {
         val size = dynamic[DT_INIT_ARRAYSZ] ?: return 0
-        if (size <= 0) return 0
+        return if (size <= 0) 0 else (size / (if (is64) 8 else 4)).toInt()
+    }
+
+    /**
+     * Retires only the static initialisers that reach one of the gate stubs in [targets].
+     *
+     * The previous behaviour rewrote every DT_INIT_ARRAY entry, which also killed the libc++/OpenSSL/JNI
+     * setup that arms the engine. On arm32 that surfaced as `Java_p0_e_nativeDispatch` calling
+     * `CallIntMethod` with `mid == null` and ART aborting the ADB helper process, so input stopped
+     * working. A constructor that never touches a gate stub is left exactly as the vendor built it.
+     */
+    fun retireGuardConstructors(gadget: Long, targets: Set<Long>): List<Long> {
+        val base = dynamic[DT_INIT_ARRAY] ?: return emptyList()
+        val size = dynamic[DT_INIT_ARRAYSZ] ?: return emptyList()
+        if (size <= 0 || targets.isEmpty()) return emptyList()
         val addends = if (is64) relocs(DT_RELA, DT_RELASZ, DT_RELAENT).associateBy { it.offset } else emptyMap()
         val relative = when (machine) {
             EM_AARCH64 -> R_AARCH64_RELATIVE
@@ -189,23 +206,77 @@ private class Elf(private val d: ByteArray, private val name: String) {
             else -> 0L
         }
         val step = if (is64) 8L else 4L
+        val retired = mutableListOf<Long>()
         var slot = base
-        var count = 0
         while (slot < base + size) {
-            if (is64) {
-                val r = addends[slot]
-                if (r != null && r.type != relative) {
-                    slot += step; continue  // e.g. R_AARCH64_ABS64 OPENSSL_cpuid_setup
-                }
-                w(d, r?.addendAt ?: offsetOf(slot), 8, gadget)
-            } else {
-                val target = u(d, offsetOf(slot), 4) and (if (machine == EM_ARM) 1L.inv() else -1L)
-                w(d, offsetOf(target), if (machine == EM_ARM) 2 else 1, if (machine == EM_ARM) 0x4770L else 0xC3L)
+            val reloc = addends[slot]
+            val entry = when {
+                !is64 -> u(d, offsetOf(slot), 4)
+                reloc == null -> u(d, offsetOf(slot), 8)
+                reloc.type == relative -> reloc.addend
+                else -> null // e.g. the R_AARCH64_ABS64 OPENSSL_cpuid_setup slot, a symbol rather than a call
             }
-            count++
+            if (entry != null && entry != 0L) {
+                val start = entry and (if (machine == EM_ARM) 1L.inv() else -1L)
+                if (reaches(start, targets)) {
+                    if (is64) w(d, reloc?.addendAt ?: offsetOf(slot), 8, gadget)
+                    else w(d, offsetOf(start), 2, 0x4770L)
+                    retired += start
+                }
+            }
             slot += step
         }
-        return count
+        return retired
+    }
+
+    /** True when the first [BODY_SCAN] bytes at [start] contain a branch into [targets]. */
+    private fun reaches(start: Long, targets: Set<Long>): Boolean {
+        val segment = segments.firstOrNull { it.type == PT_LOAD && start >= it.vaddr && start < it.vaddr + it.size }
+            ?: return false
+        var p = offsetOf(start)
+        val end = minOf(p + BODY_SCAN, segment.offset.toInt() + segment.size.toInt() - 4)
+        val stride = if (machine == EM_ARM || machine == EM_386) 2 else 4
+        while (p <= end) {
+            val va = segment.vaddr + (p - segment.offset)
+            if (branchesInto(p, va, targets)) return true
+            p += stride
+        }
+        return false
+    }
+
+    private fun branchesInto(p: Int, va: Long, targets: Set<Long>): Boolean {
+        val word = u(d, p, 4)
+        return when (machine) {
+            EM_AARCH64 -> {
+                if (word and 0xFC000000L == 0x94000000L) {
+                    var imm = word and 0x03FFFFFFL
+                    if (imm and 0x02000000L != 0L) imm -= 0x04000000L
+                    val dest = va + 4 + imm * 4
+                    dest in targets || dest + 4 in targets
+                } else false
+            }
+            EM_ARM -> {
+                if (word and 0xFF000000L == 0xEB000000L) {
+                    var imm = word and 0x00FFFFFFL
+                    if (imm and 0x00800000L != 0L) imm -= 0x01000000L
+                    ((va + 8 + imm * 4) and 0xFFFFFFFFL) in targets
+                } else {
+                    val hw1 = word and 0xFFFF
+                    val hw2 = (word ushr 16) and 0xFFFF
+                    if (hw1 in 0xF000..0xF7FF && (hw2 and 0xD000L) in listOf(0xD000L, 0xC000L)) {
+                        val sbit = (hw1 ushr 10) and 1
+                        val i1 = ((hw2 ushr 13) and 1 xor sbit xor 1) and 1
+                        val i2 = ((hw2 ushr 11) and 1 xor sbit xor 1) and 1
+                        var imm = (sbit shl 24) or (i1 shl 23) or (i2 shl 22) or
+                            ((hw1 and 0x3FFL) shl 12) or ((hw2 and 0x7FFL) shl 1)
+                        if (sbit == 1L) imm -= 1L shl 25
+                        (((va + 4) and -4L) + imm) in targets
+                    } else false
+                }
+            }
+            EM_386, EM_X86_64 -> word and 0xFF == 0xE8L && va + 5 + u(d, p + 1, 4) in targets
+            else -> false
+        }
     }
 
     fun gotSlotsFor(sym: String): List<Long> {
@@ -338,7 +409,12 @@ private class Elf(private val d: ByteArray, private val name: String) {
                     }
                     count++
                 }
-                p += 4
+                // Thumb BLs sit on halfword boundaries, so a 4-byte stride would skip half of them.
+                p += when (machine) {
+                    EM_ARM -> 2
+                    EM_386 -> 1
+                    else -> 4
+                }
             }
         }
         return count
@@ -348,14 +424,21 @@ private class Elf(private val d: ByteArray, private val name: String) {
 private fun disarm(data: ByteArray, path: String): String {
     val elf = Elf(data, path)
     val gadget = elf.returnGadget()
-    val notes = mutableListOf("${elf.neutraliseConstructors(gadget)} ctors -> ret@0x${gadget.toString(16)}")
+    val notes = mutableListOf<String>()
+    val stubs = linkedMapOf<Long, String>()
     for (sym in listOf("pthread_mutex_destroy", "dlclose")) {
         for (got in elf.gotSlotsFor(sym)) {
             val stub = elf.pltStubForGot(got) ?: continue
             elf.noopStub(stub)
-            notes += "$sym@0x${stub.toString(16)} noop, ${elf.nopCallsTo(stub)} calls"
+            stubs[stub] = sym
         }
     }
+    // Guard initialisers are retired before the call sites are swept, otherwise the sweep would erase
+    // the branch this check is looking for.
+    val retired = elf.retireGuardConstructors(gadget, stubs.keys)
+    notes += "${elf.initialiserCount()} ctors kept" +
+        if (retired.isEmpty()) "" else ", ${retired.size} retired: ${retired.joinToString { "0x${it.toString(16)}" }}"
+    for ((stub, sym) in stubs) notes += "$sym@0x${stub.toString(16)} noop, ${elf.nopCallsTo(stub)} calls"
     elf.symbolValue("Java_p0_e_nativeControl")?.let { jni ->
         val o = elf.offsetOf(jni and (if (elf.machine == EM_ARM) 1L.inv() else -1L))
         when (elf.machine) {
